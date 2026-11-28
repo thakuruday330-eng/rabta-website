@@ -23702,27 +23702,28 @@ const cloudHTML = cloudResults.map(function(p){
   const status = window.rabtaConnectionStatuses[uid];
 
   const username =
-    p.username ||
-    ("@" + String(p.name || "rabtauser")
-      .replace(/\s+/g, "")
-      .toLowerCase());
-
+  "@" +
+  String(p.name || "RABTA")
+    .replace(/[^a-zA-Z0-9]/g, "")
+    .toUpperCase() +
+  String(uid).slice(-4).toUpperCase();
+  
   const avatar = p.photo
     ? `
       <img
         src="${p.photo}"
         onerror="this.style.display='none';this.nextElementSibling.style.display='flex';"
         style="
-          width:110px;
-          height:110px;
+          width:55px;
+          height:55px;
           border-radius:50%;
           object-fit:cover;
         "
       >
       <div style="
         display:none;
-        width:110px;
-        height:110px;
+        width:55px;
+        height:55px;
         border-radius:50%;
         background:#e9edf0;
         align-items:center;
@@ -23732,8 +23733,8 @@ const cloudHTML = cloudResults.map(function(p){
     `
     : `
       <div style="
-        width:110px;
-        height:110px;
+        width:55px;
+        height:55px;
         border-radius:50%;
         background:#e9edf0;
         display:flex;
@@ -23770,17 +23771,17 @@ height:150px;
         onclick="event.stopPropagation();this.parentElement.remove();"
         style="
           position:absolute;
-          top:13px;
-          right:14px;
+          top:5px;
+          right:6px;
           color:#cbd1d5;
-          font-size:29px;
+          font-size:23px;
           font-weight:bold;
           cursor:pointer;
         "
       >×</span>
 
       <div style="
-        margin-top:38px;
+        margin-top:5px;
         display:flex;
         justify-content:center;
         position:relative;
@@ -23834,9 +23835,10 @@ height:150px;
         data-rabta-connection-uid="${uid}"
         style="
           position:absolute;
-          bottom:8px;
-          left:50%;
-          transform:translateX(-50%);
+          bottom:5px;
+right:4px;
+left:auto;
+transform:none;
           width:65px;
 height:22px;
 padding:2px;
