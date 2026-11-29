@@ -23695,57 +23695,63 @@ await Promise.all(
       return;
     }
 
-    // ❤️ Rabta Find Friends Cards
+ // ❤️ Rabta Find Friends Cards
 const cloudHTML = cloudResults.map(function(p){
 
   const uid = String(p.uid || "");
   const status = window.rabtaConnectionStatuses[uid];
 
   const username =
-  "@" +
-  String(p.name || "RABTA")
-    .replace(/[^a-zA-Z0-9]/g, "")
-    .toUpperCase() +
-  String(uid).slice(-4).toUpperCase();
-  
+    "@" +
+    String(p.name || "RABTA")
+      .replace(/[^a-zA-Z0-9]/g, "")
+      .toUpperCase() +
+    String(uid).slice(-4).toUpperCase();
+
   const avatar = p.photo
     ? `
       <img
         src="${p.photo}"
         onerror="this.style.display='none';this.nextElementSibling.style.display='flex';"
         style="
-          width:55px;
-          height:55px;
+          width:64px;
+          height:64px;
           border-radius:50%;
           object-fit:cover;
         "
       >
       <div style="
         display:none;
-        width:55px;
-        height:55px;
+        width:64px;
+        height:64px;
         border-radius:50%;
         background:#e9edf0;
         align-items:center;
         justify-content:center;
-        font-size:65px;
-      ">👤</div>
+      ">
+        <svg width="54" height="54" viewBox="0 0 100 100">
+          <circle cx="50" cy="34" r="19"
+            fill="#ffd600" stroke="#c9a900" stroke-width="2"/>
+          <path d="M15 91 Q18 65 50 65 Q82 65 85 91 Z"
+            fill="#ffd600" stroke="#c9a900" stroke-width="2"/>
+        </svg>
+      </div>
     `
     : `
       <div style="
-        width:55px;
-        height:55px;
+        width:64px;
+        height:64px;
         border-radius:50%;
         background:#e9edf0;
         display:flex;
         align-items:center;
         justify-content:center;
       ">
-        <svg width="90" height="90" viewBox="0 0 100 100">
+        <svg width="54" height="54" viewBox="0 0 100 100">
           <circle cx="50" cy="34" r="19"
-            fill="#ffd600" stroke="#c9a900" stroke-width="2"/>
+            fill="#ff4081" stroke="#e91e63" stroke-width="2"/>
           <path d="M15 91 Q18 65 50 65 Q82 65 85 91 Z"
-            fill="#ffd600" stroke="#c9a900" stroke-width="2"/>
+            fill="#ff4081" stroke="#e91e63" stroke-width="2"/>
         </svg>
       </div>
     `;
@@ -23755,12 +23761,12 @@ const cloudHTML = cloudResults.map(function(p){
       onclick="window.rabtaViewCloudProfile('${uid}')"
       style="
         position:relative;
-        flex:0 0 100px;
-height:150px;
+        flex:0 0 130px;
+        height:175px;
         box-sizing:border-box;
-        padding:22px 12px;
+        padding:15px 5px;
         background:white;
-        border-radius:25px;
+        border-radius:22px;
         text-align:center;
         cursor:pointer;
         box-shadow:0 3px 18px rgba(0,0,0,0.06);
@@ -23771,7 +23777,7 @@ height:150px;
         onclick="event.stopPropagation();this.parentElement.remove();"
         style="
           position:absolute;
-          top:5px;
+          top:3px;
           right:6px;
           color:#cbd1d5;
           font-size:23px;
@@ -23793,13 +23799,13 @@ height:150px;
           ? `
             <span style="
               position:absolute;
-              width:19px;
-              height:19px;
+              width:14px;
+              height:14px;
               border-radius:50%;
               background:#12c653;
-              border:4px solid white;
-              right:calc(50% - 60px);
-              bottom:3px;
+              border:3px solid white;
+              right:calc(50% - 32px);
+              bottom:1px;
             "></span>
           `
           : ""
@@ -23807,9 +23813,9 @@ height:150px;
       </div>
 
       <div style="
-        margin-top:12px;
-        font-size:10px;
-        font-weight:600;
+        margin-top:6px;
+        font-size:12px;
+        font-weight:700;
         color:#171717;
         white-space:nowrap;
         overflow:hidden;
@@ -23819,10 +23825,13 @@ height:150px;
       </div>
 
       <div style="
-        margin-top:4px;
-        font-size:8px;
+        margin-top:3px;
+        font-size:10px;
         font-weight:600;
         color:#aeb5ba;
+        white-space:nowrap;
+        overflow:hidden;
+        text-overflow:ellipsis;
       ">
         ${username}
       </div>
@@ -23835,22 +23844,19 @@ height:150px;
         data-rabta-connection-uid="${uid}"
         style="
           position:absolute;
-          bottom:5px;
-right:4px;
-left:auto;
-transform:none;
-          width:65px;
-height:22px;
-padding:2px;
-font-size:8px;
-border-radius:15px;
-white-space:nowrap;
+          bottom:7px;
+          left:50%;
+          transform:translateX(-50%);
+          width:90px;
+          height:27px;
+          padding:2px;
           border:0;
-          border-radius:40px;
+          border-radius:18px;
           background:#edf0f2;
           color:#20252a;
-          font-size:10px;
+          font-size:9px;
           font-weight:bold;
+          white-space:nowrap;
           cursor:pointer;
         "
         ${status === "pending" ? "disabled" : ""}
@@ -23859,8 +23865,8 @@ white-space:nowrap;
           status === "confirm" ? "💌 Confirm" :
           status === "confirmed" ? "❤️ Added" :
           status === "addBack" ? "💞 Add Back" :
-          status === "pending" ? "⏳ Requested" :
-          "♙＋"
+          status === "pending" ? "⏳ Request" :
+          "＋ Add"
         }
       </button>
 
@@ -23872,7 +23878,7 @@ white-space:nowrap;
 box.innerHTML = `
   <div style="
     display:flex;
-    gap:22px;
+    gap:15px;
     overflow-x:auto;
     overflow-y:hidden;
     padding:12px 5px 18px;
@@ -23883,7 +23889,7 @@ box.innerHTML = `
     ${cloudHTML}
   </div>
 `;
-  
+         
   }catch(error){
 
     console.error("Rabta Firebase Discover Error:",error);
