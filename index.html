@@ -27110,6 +27110,117 @@ matches = matches.filter(function(p){
   return !deletedChats.includes(p.name);
 });
 
+
+    // ❤️ Rabta: Firebase Only Chat List Filter
+
+const currentUser = window.rabtaAuth.currentUser;
+
+if(!currentUser){
+
+  matches = [];
+
+}else{
+
+  const chatProfiles = await Promise.all(
+
+    matches.map(async function(p){
+
+      try{
+
+        if(!p.uid || p.uid === currentUser.uid){
+          return null;
+        }
+
+        // Firebase Chat ID
+        const participants = [
+          currentUser.uid,
+          p.uid
+        ].sort();
+
+        const chatId = participants.join("_");
+
+        // Firebase Messages Load
+        const messagesRef =
+          window.rabtaFirebaseCollection(
+            window.rabtaDB,
+            "chats",
+            chatId,
+            "messages"
+          );
+
+        const snapshot =
+          await window.rabtaFirebaseGetDocs(messagesRef);
+
+  // ❤️ Rabta: Firebase Messages Store
+
+let firebaseMessages = [];
+
+snapshot.forEach(function(messageDoc){
+
+  const data = messageDoc.data();
+
+  if(
+    data.type === "audioCall" ||
+    data.type === "videoCall"
+  ){
+    return;
+  }
+
+  if(
+    data.text ||
+    data.mediaUrl ||
+    data.audio ||
+    data.media ||
+    data.type
+  ){
+
+    firebaseMessages.push({
+      ...data,
+      id: messageDoc.id
+    });
+
+  }
+
+});
+
+firebaseMessages.sort(function(a,b){
+
+  return Number(a.createdAt || 0) -
+         Number(b.createdAt || 0);
+
+});
+
+if(firebaseMessages.length === 0){
+  return null;
+}
+
+p._rabtaMessages = firebaseMessages;
+
+p._rabtaLastMessage =
+  firebaseMessages[firebaseMessages.length - 1];
+
+return p;
+
+      }catch(error){
+
+        console.error(
+          "Rabta Firebase Chat List Filter:",
+          p.name,
+          error
+        );
+
+        return null;
+
+      }
+
+    })
+
+  );
+
+  matches = chatProfiles.filter(Boolean);
+
+}
+  
     // ❤️ Rabta Chat List: Other Users Active Stories
 
 let rabtaChatStories = [];
