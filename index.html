@@ -248,8 +248,227 @@ let profiles = [];
 
 let currentProfile = 0;
   
+  function isMyProfileVisible(){
+
+return localStorage.getItem("profileVisible") !== "off";
+
+  }
+function showMatch(){
+
+let p = profiles[currentProfile];
+  
+let matchesList =
+JSON.parse(localStorage.getItem("matches") || "[]");
+
+matchesList = matchesList.filter((m,index,self) =>
+index === self.findIndex(x => x.name === m.name)
+);
+
+if(!matchesList.some(m => m.name === p.name)){
+matchesList.push(p);
+}
+
+localStorage.setItem(
+"matches",
+JSON.stringify(matchesList)
+);
+
+document.getElementById("app").innerHTML = `
+
+
+
+<div class="card">
+
+<div style="font-size:70px;">
+💞
+</div>
+
+<h1>🎉 It's a Match!</h1>
+
+<p style="color:#888;">
+You both liked each other ❤️
+</p>
+
+<p>
+You and ${p.name} matched ❤️
+</p>
+
+<button type="button" class="primary" onclick="rabtaHome()">
+🏠 Home
+</button>
+
+</div>
+
+</div>
+
+`;
+
+  }
   
 
+
+  function matchProfileOptions(name){
+
+let oldBox =
+document.getElementById("matchOptionsBox");
+
+if(oldBox){
+oldBox.remove();
+}
+
+let box =
+document.createElement("div");
+
+box.id = "matchOptionsBox";
+
+box.innerHTML = `
+
+<div
+style="
+position:fixed;
+inset:0;
+background:rgba(0,0,0,.45);
+display:flex;
+align-items:flex-end;
+justify-content:center;
+z-index:99999;
+">
+
+<div
+style="
+width:100%;
+max-width:500px;
+background:white;
+border-radius:26px 26px 0 0;
+padding:20px;
+box-sizing:border-box;
+box-shadow:0 -8px 30px rgba(0,0,0,.18);
+">
+
+<h3 style="
+margin:0 0 5px;
+text-align:center;
+color:#ff1744;
+">
+❤️ ${name}
+</h3>
+
+<p style="
+margin:0 0 15px;
+text-align:center;
+color:#999;
+font-size:12px;
+">
+Profile Options
+</p>
+
+<button
+type="button"
+onclick="viewMatchProfile('${name}','matches'); document.getElementById('matchOptionsBox').remove();"
+style="
+width:100%;
+padding:13px;
+margin-bottom:8px;
+border:0;
+border-radius:20px;
+background:#fff5f8;
+color:#333;
+font-size:14px;
+font-weight:bold;
+">
+👤 View Profile
+</button>
+
+<button
+type="button"
+onclick="document.getElementById('matchOptionsBox').remove(); deleteChatHistory('${name}');"
+style="
+width:100%;
+padding:13px;
+margin-bottom:8px;
+border:0;
+border-radius:20px;
+background:#fff5f8;
+color:#333;
+font-size:14px;
+font-weight:bold;
+">
+🗑️ Remove Chat
+</button>
+
+
+<button
+type="button"
+onclick="
+let blockedProfiles =
+JSON.parse(localStorage.getItem('blockedProfiles') || '[]');
+
+if(!blockedProfiles.includes('${name}')){
+blockedProfiles.push('${name}');
+localStorage.setItem('blockedProfiles', JSON.stringify(blockedProfiles));
+}
+
+document.getElementById('matchOptionsBox').remove();
+alert('🚫 ${name} block ho gaya hai ❤️');
+"
+style="
+width:100%;
+padding:13px;
+margin-bottom:8px;
+border:0;
+border-radius:20px;
+background:#fff5f8;
+color:#333;
+font-size:14px;
+font-weight:bold;
+">
+🚫 Block
+</button>
+
+<button
+type="button"
+onclick="
+restrictProfile('${name}');
+document.getElementById('matchOptionsBox').remove();
+"
+style="
+width:100%;
+padding:13px;
+margin-bottom:8px;
+border:0;
+border-radius:20px;
+background:#fff5f8;
+color:#333;
+font-size:14px;
+font-weight:bold;
+">
+🔒 Restrict
+</button>
+
+<button
+type="button"
+onclick="document.getElementById('matchOptionsBox').remove();"
+style="
+width:100%;
+padding:13px;
+border:0;
+border-radius:20px;
+background:#eee;
+color:#555;
+font-size:14px;
+font-weight:bold;
+">
+❌ Cancel
+</button>
+
+</div>
+</div>
+
+`;
+
+document.body.appendChild(box);
+
+  }
 function updateChatNavBadge(){
 
 let unreadCount = 0;
@@ -534,73 +753,6 @@ if(currentUser && p.uid){
 
   const chatId = participants.join("_");
 
-  
-// ❤️ Rabta Firebase Block Status
-window.rabtaChatBlocked = false;
-window.rabtaBlockedByMe = false;
-  
-try {
-
-// ❤️ Check: Maine saamne wale ko block kiya hai?
-const myBlockQuery = window.rabtaFirebaseQuery(
-  window.rabtaFirebaseCollection(
-    window.rabtaDB,
-    "blockedUsers"
-  ),
-  window.rabtaFirebaseWhere(
-    "blockerUid",
-    "==",
-    currentUser.uid
-  ),
-  window.rabtaFirebaseWhere(
-    "blockedUid",
-    "==",
-    p.uid
-  )
-);
-
-const myBlockSnapshot =
-  await window.rabtaFirebaseGetDocs(myBlockQuery);
-
-
-// ❤️ Check: Saamne wale ne mujhe block kiya hai?
-const theirBlockQuery = window.rabtaFirebaseQuery(
-  window.rabtaFirebaseCollection(
-    window.rabtaDB,
-    "blockedUsers"
-  ),
-  window.rabtaFirebaseWhere(
-    "blockerUid",
-    "==",
-    p.uid
-  ),
-  window.rabtaFirebaseWhere(
-    "blockedUid",
-    "==",
-    currentUser.uid
-  )
-);
-
-const theirBlockSnapshot =
-  await window.rabtaFirebaseGetDocs(theirBlockQuery);
-
-if(!myBlockSnapshot.empty){
-  window.rabtaChatBlocked = true;
-  window.rabtaBlockedByMe = true;
-}
-
-if(!theirBlockSnapshot.empty){
-  window.rabtaChatBlocked = true;
-}
-
-
-}catch(error){
-
-  console.error("Rabta Block Status Error:", error);
-
-}
-
-  
   if(window.rabtaChatUnsubscribe){
     window.rabtaChatUnsubscribe();
     window.rabtaChatUnsubscribe = null;
@@ -968,81 +1120,6 @@ border-bottom:1px solid #ffe1e8;
   ">
     📹
   </button>
-
-  
-  <!-- ❤️ Rabta Chat Profile Menu -->
-  <div style="
-    position:relative;
-    display:flex;
-    align-items:center;
-    flex-shrink:0;
-  ">
-
-    <button
-      type="button"
-      onclick="
-        event.stopPropagation();
-        const menu = document.getElementById('rabtaChatProfileMenu');
-        menu.style.display =
-          menu.style.display === 'block' ? 'none' : 'block';
-      "
-      style="
-        width:42px;
-        height:42px;
-        min-width:42px;
-        border:0;
-        border-radius:50%;
-        background:#fff0f4;
-        color:#ff1744;
-        font-size:25px;
-        cursor:pointer;
-      "
-    >☰</button>
-
-    <div
-      id="rabtaChatProfileMenu"
-      onclick="event.stopPropagation();"
-      style="
-        display:none;
-        position:absolute;
-        right:0;
-        top:48px;
-        width:175px;
-        background:white;
-        padding:8px;
-        border-radius:14px;
-        box-shadow:0 5px 18px #0002;
-        z-index:999999;
-      "
-    >
-
-      <div
-        onclick="
-          document.getElementById('rabtaChatProfileMenu').style.display='none';
-          window.rabtaShareChatProfile('${p.uid}');
-        "
-        class="rabtaMenuItem"
-      >📤 Share Profile</div>
-
-      <div
-        onclick="
-          document.getElementById('rabtaChatProfileMenu').style.display='none';
-          window.rabtaBlockChatProfile('${p.uid}');
-        "
-        class="rabtaMenuItem"
-      >🚫 Block Profile</div>
-
-      <div
-        onclick="
-          document.getElementById('rabtaChatProfileMenu').style.display='none';
-          window.rabtaReportChatProfile('${p.uid}');
-        "
-        class="rabtaMenuItem"
-      >⚠️ Report Profile</div>
-
-    </div>
-  </div>
-
 
 </div>
 
@@ -2244,7 +2321,7 @@ font-weight:bold;
 <!-- ❤️ Rabta Compact Chat Composer -->
 
 <div style="
-display:${window.rabtaChatBlocked ? "none" : "flex"};
+display:flex;
 align-items:center;
 gap:6px;
 width:100%;
@@ -2530,36 +2607,6 @@ z-index:99999;
   </div>
 
 </div>
-
-${window.rabtaBlockedByMe ? `
-  <div style="
-    position:fixed;
-    left:0;
-    right:0;
-    bottom:0;
-    padding:15px;
-    background:white;
-    box-shadow:0 -3px 12px #0002;
-    z-index:100000;
-    box-sizing:border-box;
-  ">
-    <button
-      type="button"
-      onclick="window.rabtaUnblockChatProfile('${p.uid}')"
-      style="
-        width:100%;
-        padding:17px;
-        border:0;
-        border-radius:18px;
-        background:#ff1744;
-        color:white;
-        font-size:17px;
-        font-weight:bold;
-        cursor:pointer;
-      "
-    >🔓 Unblock User</button>
-  </div>
-` : ""}
 
 `;
 
@@ -3175,57 +3222,11 @@ return;
 }
 
 
-
-// ❤️ Rabta Voice Recording Block Check
 if(window.rabtaVoiceHoldActive){
-  return;
-}
-
-const currentUser = window.rabtaAuth?.currentUser;
-
-const receiver = (window.rabtaCloudProfiles || []).find(
-  function(profile){
-    return profile.name === name;
-  }
-);
-
-if(!currentUser || !receiver?.uid){
-  alert("Chat profile nahi mili.");
-  return;
-}
-
-try{
-
-  const myBlockQuery = window.rabtaFirebaseQuery(
-    window.rabtaFirebaseCollection(window.rabtaDB, "blockedUsers"),
-    window.rabtaFirebaseWhere("blockerUid", "==", currentUser.uid),
-    window.rabtaFirebaseWhere("blockedUid", "==", receiver.uid)
-  );
-
-  const theirBlockQuery = window.rabtaFirebaseQuery(
-    window.rabtaFirebaseCollection(window.rabtaDB, "blockedUsers"),
-    window.rabtaFirebaseWhere("blockerUid", "==", receiver.uid),
-    window.rabtaFirebaseWhere("blockedUid", "==", currentUser.uid)
-  );
-
-  const myBlock = await window.rabtaFirebaseGetDocs(myBlockQuery);
-  const theirBlock = await window.rabtaFirebaseGetDocs(theirBlockQuery);
-
-  if(!myBlock.empty || !theirBlock.empty){
-    alert("🚫 Blocked chat mein voice message nahi bhej sakte.");
-    return;
-  }
-
-}catch(error){
-
-  console.error("Rabta Voice Block Check Error:", error);
-  alert("Block status check nahi ho paya. Voice recording nahi shuru hui.");
-  return;
-
+return;
 }
 
 window.rabtaVoiceHoldActive = true;
-
     
 if(!navigator.mediaDevices ||
 !navigator.mediaDevices.getUserMedia){
@@ -4866,29 +4867,6 @@ async function shareChatMedia(name, input){
       throw new Error("Receiver Firebase UID nahi mili.");
     }
 
-    
-// ❤️ Blocked User — Stop Photo and Video
-const myBlockQuery = window.rabtaFirebaseQuery(
-  window.rabtaFirebaseCollection(window.rabtaDB, "blockedUsers"),
-  window.rabtaFirebaseWhere("blockerUid", "==", currentUser.uid),
-  window.rabtaFirebaseWhere("blockedUid", "==", receiver.uid)
-);
-
-const theirBlockQuery = window.rabtaFirebaseQuery(
-  window.rabtaFirebaseCollection(window.rabtaDB, "blockedUsers"),
-  window.rabtaFirebaseWhere("blockerUid", "==", receiver.uid),
-  window.rabtaFirebaseWhere("blockedUid", "==", currentUser.uid)
-);
-
-const myBlock = await window.rabtaFirebaseGetDocs(myBlockQuery);
-const theirBlock = await window.rabtaFirebaseGetDocs(theirBlockQuery);
-
-if(!myBlock.empty || !theirBlock.empty){
-  alert("🚫 Blocked chat mein photo/video nahi bhej sakte.");
-  return;
-}
-
-    
     // ❤️ Cloudinary Upload
     const mediaType = isVideo ? "video" : "image";
 
@@ -6431,51 +6409,6 @@ async function sendChatMessage(name){
     alert("Apne aap ko message nahi bhej sakte.");
     return;
   }
-
-  
-// ❤️ Blocked User — Stop Text Message
-const myBlockQuery = window.rabtaFirebaseQuery(
-  window.rabtaFirebaseCollection(
-    window.rabtaDB,
-    "blockedUsers"
-  ),
-  window.rabtaFirebaseWhere(
-    "blockerUid",
-    "==",
-    currentUser.uid
-  ),
-  window.rabtaFirebaseWhere(
-    "blockedUid",
-    "==",
-    receiver.uid
-  )
-);
-
-const theirBlockQuery = window.rabtaFirebaseQuery(
-  window.rabtaFirebaseCollection(
-    window.rabtaDB,
-    "blockedUsers"
-  ),
-  window.rabtaFirebaseWhere(
-    "blockerUid",
-    "==",
-    receiver.uid
-  ),
-  window.rabtaFirebaseWhere(
-    "blockedUid",
-    "==",
-    currentUser.uid
-  )
-);
-
-const myBlock = await window.rabtaFirebaseGetDocs(myBlockQuery);
-const theirBlock = await window.rabtaFirebaseGetDocs(theirBlockQuery);
-
-if(!myBlock.empty || !theirBlock.empty){
-  alert("🚫 Is chat mein message bhejna allowed nahi hai.");
-  return;
-}
-
 
   // ❤️ Chat ID
   const participants = [
@@ -12570,56 +12503,9 @@ background:#fff5f8;
 border:1px solid #ffe1e8;
 border-radius:20px;
 ">
-<div style="
-display:flex;
-align-items:center;
-justify-content:space-between;
-margin-bottom:10px;
-">
-
-<h3 style="margin:0;color:#ff1744;">
+<h3 style="margin:0 0 10px;color:#ff1744;">
 🔍 Search Profiles
 </h3>
-
-<button
-type="button"
-onclick="rabtaConnectionRequests()"
-title="Connection Requests"
-style="
-position:relative;
-width:40px;
-height:36px;
-padding:0;
-border:0;
-background:transparent;
-color:#ff1744;
-font-size:23px;
-cursor:pointer;
-">
-
-💌
-
-<span id="rabtaConnectionRequestBadge" style="
-display:none;
-position:absolute;
-top:-5px;
-right:-7px;
-min-width:17px;
-height:17px;
-padding:0 4px;
-border-radius:20px;
-background:#ff1744;
-color:white;
-font-size:10px;
-font-weight:bold;
-line-height:17px;
-text-align:center;
-box-sizing:border-box;
-"></span>
-
-</button>
-
-</div>
 
 <div style="
 display:flex;
@@ -12669,6 +12555,7 @@ margin-left:3px;
 </button>
 
 </div>
+
 <div style="
 margin-top:14px;
 padding:12px;
@@ -12763,30 +12650,44 @@ gap:14px;
 <div id="discoverSearchResults"></div>
 
 
-<div style="
-display:flex;
-justify-content:flex-end;
-margin-top:8px;
-margin-bottom:10px;
-">
-
 <button
 type="button"
 id="rabtaAllProfilesBtn"
 onclick="rabtaShowAllProfiles()"
 style="
+width:100%;
+margin-top:12px;
 border:0;
-background:transparent;
-color:#ff1744;
-padding:7px 4px;
-font-size:13px;
+background:#ff1744;
+color:white;
+padding:10px;
+border-radius:18px;
 font-weight:bold;
 cursor:pointer;
 ">
-See All User →
+All Profiles
 </button>
 
+
+<button
+type="button"
+onclick="rabtaConnectionRequests()"
+style="
+width:100%;
+margin-top:8px;
+border:1px solid #ff1744;
+background:white;
+color:#ff1744;
+padding:10px;
+border-radius:18px;
+font-weight:bold;
+">
+❤️ Connection Requests
+</button>
+
+
 </div>
+
 
 
 `;
@@ -12797,8 +12698,6 @@ See All User →
 
 rabtaRenderStories();
 window.rabtaShowPublicStoriesTestButton();
-   // ❤️ Connection Requests Badge Count
-window.rabtaLoadIncomingConnectionRequests(); 
     }
 
      // ❤️ Rabta Story Reaction — Firebase
@@ -23536,98 +23435,65 @@ return '<button type="button" disabled style="width:100%;padding:8px 4px;border:
   }
   
 
-// ❤️ Rabta See All Users — Full Screen Overlay
+// ❤️ Rabta Show All Profiles — Firebase Only
 async function rabtaShowAllProfiles(){
+
+  const searchBox =
+    document.getElementById("rabtaProfileSearch");
+
+  const resultsBox =
+    document.getElementById("discoverSearchResults");
+
+  if(!searchBox || !resultsBox){
+    alert("Search ya Results box nahi mila.");
+    return;
+  }
 
   const user = window.rabtaAuth?.currentUser;
 
   if(!user){
-    alert("Pehle Rabta mein login karo ❤️");
+    resultsBox.innerHTML = `
+      <p style="text-align:center;color:#888;padding:12px;">
+        Pehle Rabta mein login karo ❤️
+      </p>
+    `;
     return;
   }
 
-  const oldOverlay = document.getElementById(
-    "rabtaAllUsersOverlay"
-  );
+  // ❤️ Search clear
+  searchBox.value = "";
 
-  if(oldOverlay){
-    oldOverlay.remove();
-  }
+  // ❤️ Firebase se sabhi public profiles refresh
+  try{
 
-  const overlay = document.createElement("div");
+    if(typeof window.rabtaLoadPublicProfiles !== "function"){
+      throw new Error("Firebase profile loader nahi mila.");
+    }
 
-  overlay.id = "rabtaAllUsersOverlay";
+    window.rabtaCloudProfiles =
+      await window.rabtaLoadPublicProfiles();
 
-  overlay.style.cssText = `
-    position:fixed;
-    inset:0;
-    z-index:99999;
-    background:#fff5f8;
-    overflow-y:auto;
-    padding:14px;
-    box-sizing:border-box;
-  `;
+    // ❤️ Firebase profiles display
+    await filterDiscoverProfiles("");
 
-  overlay.innerHTML = `
+    resultsBox.scrollIntoView({
+      behavior: "smooth",
+      block: "start"
+    });
 
-    <div style="
-      display:flex;
-      align-items:center;
-      gap:12px;
-      padding:10px 0 16px;
-      border-bottom:1px solid #ffe1e8;
-      margin-bottom:12px;
-    ">
+  }catch(error){
 
-      <button
-        type="button"
-        onclick="document.getElementById('rabtaAllUsersOverlay').remove()"
-        style="
-          border:0;
-          background:transparent;
-          color:#ff1744;
-          font-size:28px;
-          cursor:pointer;
-          padding:0 8px;
-        ">
-        ←
-      </button>
+    console.error("Rabta Show All Profiles Error:",error);
 
-      <h2 style="
-        margin:0;
-        color:#ff1744;
-        font-size:20px;
-      ">
-        ❤️ See All Users
-      </h2>
-
-    </div>
-
-    <div id="rabtaAllUsersOverlayResults">
-
-      <p style="
-        text-align:center;
-        color:#888;
-        padding:20px;
-      ">
-        ❤️ Users load ho rahe hain...
+    resultsBox.innerHTML = `
+      <p style="text-align:center;color:#d32f2f;padding:12px;">
+        Firebase profiles load nahi hui.
+        <br>
+        ${error.message}
       </p>
+    `;
 
-    </div>
-
-  `;
-
-  document.body.appendChild(overlay);
-
-  const searchBox = document.getElementById(
-    "rabtaProfileSearch"
-  );
-
-  if(searchBox){
-    searchBox.value = "";
   }
-
-  await filterDiscoverProfiles("");
 
 }
 
@@ -23798,24 +23664,6 @@ cloudResults.sort(function(a, b){
   return Number(cityB) - Number(cityA);
 
 });
-
-  // ❤️ Rabta: Public Profiles ka Online Status
-await Promise.all(
-  cloudResults.map(async function(p){
-
-    const isPublic =
-      p.profileVisible !== false &&
-      p.profileVisible !== "off";
-
-    if(isPublic){
-      p.isOnline =
-        await window.rabtaCheckUserOnline(p.uid);
-    }else{
-      p.isOnline = false;
-    }
-
-  })
-);
     
     // ❤️ No profiles found
     if(cloudResults.length === 0){
@@ -23829,201 +23677,103 @@ await Promise.all(
       return;
     }
 
- // ❤️ Rabta Find Friends Cards
-const cloudHTML = cloudResults.map(function(p){
+    // ❤️ Firebase profile cards
+    const cloudHTML = cloudResults.map(function(p){
 
-  const uid = String(p.uid || "");
-  const status = window.rabtaConnectionStatuses[uid];
+      const uid = String(p.uid || "");
+      const status = window.rabtaConnectionStatuses[uid];
 
-  const username =
-    "@" +
-    String(p.name || "RABTA")
-      .replace(/[^a-zA-Z0-9]/g, "")
-      .toUpperCase() +
-    String(uid).slice(-4).toUpperCase();
+      return `
 
-  const avatar = p.photo
-    ? `
-      <img
-        src="${p.photo}"
-        onerror="this.style.display='none';this.nextElementSibling.style.display='flex';"
-        style="
-          width:64px;
-          height:64px;
-          border-radius:50%;
-          object-fit:cover;
-        "
-      >
+        <div
+          onclick="window.rabtaViewCloudProfile('${uid}')"
+          style="
+            min-width:0;
+            padding:7px;
+            background:white;
+            border:1px solid #ffd1dc;
+            border-radius:14px;
+            text-align:center;
+            cursor:pointer;
+          ">
+
+          <img
+            src="${p.photo || ''}"
+            onerror="this.style.display='none';"
+            style="
+              width:100%;
+              height:95px;
+              object-fit:cover;
+              border-radius:10px;
+              background:#fff5f8;
+            "
+          >
+
+          <div style="
+            font-size:12px;
+            font-weight:bold;
+            color:#333;
+            margin-top:6px;
+            overflow-wrap:anywhere;
+          ">
+            ${p.name || "Rabta User"}, ${p.age || ""}
+          </div>
+
+          <div style="
+            font-size:10px;
+            color:#888;
+            margin-top:3px;
+          ">
+            📍 ${p.city || ""}
+          </div>
+
+          <div style="
+            margin-top:6px;
+            color:#16833b;
+            font-size:10px;
+            font-weight:bold;
+          ">
+            ✓ Registered User
+          </div>
+
+          ${
+            status === "confirmed"
+            ? `<button disabled>✓ Added</button>`
+
+            : status === "addBack"
+            ? `<button
+                 onclick="event.stopPropagation(); rabtaAddConnection('${p.name}')"
+                 style="background:#ff1744;color:white;border:0;border-radius:20px;padding:8px 14px;font-weight:bold;">
+                 ➕ Add Back
+               </button>`
+
+            : status === "pending"
+            ? `<button disabled>⏳ Requested</button>`
+
+            : `<button
+                 onclick="event.stopPropagation(); rabtaAddConnection('${p.name}')"
+                 style="background:#ff1744;color:white;border:0;border-radius:20px;padding:8px 14px;font-weight:bold;">
+                 ❤️ Add
+               </button>`
+          }
+
+        </div>
+
+      `;
+
+    }).join("");
+
+    box.innerHTML = `
       <div style="
-        display:none;
-        width:64px;
-        height:64px;
-        border-radius:50%;
-        background:#e9edf0;
-        align-items:center;
-        justify-content:center;
+        display:grid;
+        grid-template-columns:repeat(3,minmax(0,1fr));
+        gap:8px;
+        margin-top:12px;
       ">
-        <svg width="54" height="54" viewBox="0 0 100 100">
-          <circle cx="50" cy="34" r="19"
-            fill="#ffd600" stroke="#c9a900" stroke-width="2"/>
-          <path d="M15 91 Q18 65 50 65 Q82 65 85 91 Z"
-            fill="#ffd600" stroke="#c9a900" stroke-width="2"/>
-        </svg>
-      </div>
-    `
-    : `
-      <div style="
-        width:64px;
-        height:64px;
-        border-radius:50%;
-        background:#e9edf0;
-        display:flex;
-        align-items:center;
-        justify-content:center;
-      ">
-        <svg width="54" height="54" viewBox="0 0 100 100">
-          <circle cx="50" cy="34" r="19"
-            fill="#ff4081" stroke="#e91e63" stroke-width="2"/>
-          <path d="M15 91 Q18 65 50 65 Q82 65 85 91 Z"
-            fill="#ff4081" stroke="#e91e63" stroke-width="2"/>
-        </svg>
+        ${cloudHTML}
       </div>
     `;
 
-  return `
-    <div
-      onclick="window.rabtaViewCloudProfile('${uid}')"
-      style="
-        position:relative;
-        flex:0 0 130px;
-        height:175px;
-        box-sizing:border-box;
-        padding:15px 5px;
-        background:white;
-        border-radius:22px;
-        text-align:center;
-        cursor:pointer;
-        box-shadow:0 3px 18px rgba(0,0,0,0.06);
-      "
-    >
-
-      <span
-        onclick="event.stopPropagation();this.parentElement.remove();"
-        style="
-          position:absolute;
-          top:3px;
-          right:6px;
-          color:#cbd1d5;
-          font-size:23px;
-          font-weight:bold;
-          cursor:pointer;
-        "
-      >×</span>
-
-      <div style="
-        margin-top:5px;
-        display:flex;
-        justify-content:center;
-        position:relative;
-      ">
-        ${avatar}
-
-        ${
-          p.isOnline === true
-          ? `
-            <span style="
-              position:absolute;
-              width:14px;
-              height:14px;
-              border-radius:50%;
-              background:#12c653;
-              border:3px solid white;
-              right:calc(50% - 32px);
-              bottom:1px;
-            "></span>
-          `
-          : ""
-        }
-      </div>
-
-      <div style="
-        margin-top:6px;
-        font-size:12px;
-        font-weight:700;
-        color:#171717;
-        white-space:nowrap;
-        overflow:hidden;
-        text-overflow:ellipsis;
-      ">
-        ${p.name || "Rabta User"}
-      </div>
-
-      <div style="
-        margin-top:3px;
-        font-size:10px;
-        font-weight:600;
-        color:#aeb5ba;
-        white-space:nowrap;
-        overflow:hidden;
-        text-overflow:ellipsis;
-      ">
-        ${username}
-      </div>
-
-      <button
-        onclick="
-          event.stopPropagation();
-          window.rabtaProfileConnectionAction('${uid}', this);
-        "
-        data-rabta-connection-uid="${uid}"
-        style="
-          position:absolute;
-          bottom:7px;
-          left:50%;
-          transform:translateX(-50%);
-          width:90px;
-          height:27px;
-          padding:2px;
-          border:0;
-          border-radius:18px;
-          background:#edf0f2;
-          color:#20252a;
-          font-size:9px;
-          font-weight:bold;
-          white-space:nowrap;
-          cursor:pointer;
-        "
-        ${status === "pending" ? "disabled" : ""}
-      >
-        ${
-          status === "confirm" ? "💌 Confirm" :
-          status === "confirmed" ? "❤️ Added" :
-          status === "addBack" ? "💞 Add Back" :
-          status === "pending" ? "⏳ Request" :
-          "＋ Add"
-        }
-      </button>
-
-    </div>
-  `;
-
-}).join("");
-
-box.innerHTML = `
-  <div style="
-    display:flex;
-    gap:15px;
-    overflow-x:auto;
-    overflow-y:hidden;
-    padding:12px 5px 18px;
-    margin-top:8px;
-    scroll-snap-type:x mandatory;
-    -webkit-overflow-scrolling:touch;
-  ">
-    ${cloudHTML}
-  </div>
-`;
-         
   }catch(error){
 
     console.error("Rabta Firebase Discover Error:",error);
@@ -24424,44 +24174,13 @@ async function rabtaConnectionRequests(){
         background:#fff5f8;
         min-height:100vh;
       ">
-      
-<div style="
-display:flex;
-align-items:center;
-justify-content:space-between;
-margin-bottom:12px;
-">
 
-<button
-type="button"
-onclick="discover()"
-style="
-width:35px;
-height:35px;
-padding:0;
-border:0;
-background:transparent;
-color:#ff1744;
-font-size:27px;
-font-weight:bold;
-cursor:pointer;
-">
-←
-</button>
-
-<h2 style="
-color:#ff1744;
-font-size:19px;
-margin:0;
-flex:1;
-text-align:center;
-">
-❤️ Connection Requests (${requests.length})
-</h2>
-
-<div style="width:35px;"></div>
-
-</div>
+        <h2 style="
+          color:#ff1744;
+          text-align:center;
+        ">
+          ❤️ Connection Requests (${requests.length})
+        </h2>
 
         ${
           requests.length === 0
@@ -24595,6 +24314,19 @@ text-align:center;
 
         }).join("")}
 
+        <button
+          onclick="discover()"
+          style="
+            width:100%;
+            padding:12px;
+            margin-top:15px;
+            background:#ff1744;
+            color:white;
+            border:0;
+            border-radius:25px;
+          ">
+          ⬅️ Back to Discover
+        </button>
 
       </div>
     `;
@@ -25818,148 +25550,50 @@ window.rabtaOpeningProfileUid = null;
     return;
   }
 
-  // ❤️ Profile Connections Load
+  // ❤️ Connections aur Posts/Reels load
   let connectionLists =
     await window.rabtaLoadProfileConnections(p.uid);
 
+  let allPosts = await window.rabtaLoadProfilePosts(p.uid, "post");
+
+let allReels = await window.rabtaLoadProfilePosts(p.uid, "reel");
+
+// ❤️ Viewed Profile ke Firebase Highlights
+let profileHighlights =
+  await window.rabtaLoadProfileHighlights(p.uid);
+  
   let isVIP = p.name === "Priya";
 
-  // ❤️ Current User ki Connection Lists
-  const currentUid = window.rabtaAuth.currentUser.uid;
+    // ❤️ Current user ki apni Firebase connection lists
+const currentUid = window.rabtaAuth.currentUser.uid;
 
-  const myConnectionLists =
-    await window.rabtaLoadProfileConnections(currentUid);
+const myConnectionLists =
+  await window.rabtaLoadProfileConnections(currentUid);
 
-  const isInMyAdded = myConnectionLists.added.some(
-    function(person){
-      return String(person.uid) === String(p.uid);
-    }
-  );
-
-  const isInMyAddedYou = myConnectionLists.addedYou.some(
-    function(person){
-      return String(person.uid) === String(p.uid);
-    }
-  );
-
-    // ❤️ Firebase se latest connection status
-  const myStatuses =
-    await window.rabtaLoadMyConnectionStatuses();
-
-  const firebaseStatus =
-    myStatuses[p.uid] || "";
-
-  // ❤️ Profile Button Status
-  const myConnectionStatus =
-    firebaseStatus === "confirm"
-      ? "confirm"
-      : isInMyAdded
-        ? "confirmed"
-        : isInMyAddedYou
-          ? "addBack"
-          : firebaseStatus === "pending"
-            ? "pending"
-            : "";
-
-  const isOwnProfile =
-    String(currentUid) === String(p.uid);
-
-  // ❤️ Firebase se Public / Private Status
-  const visibilityRef = window.rabtaFirebaseDoc(
-    window.rabtaDB,
-    "publicProfiles",
-    p.uid
-  );
-
-  const visibilityDoc =
-    await window.rabtaFirebaseGetDoc(visibilityRef);
-
-  const visibilityData = visibilityDoc.exists()
-    ? visibilityDoc.data()
-    : {};
-
-    
-
-  // ❤️ Private Profile — Confirmed Friend Unlock
-  const isPrivateProfile =
-    !isOwnProfile &&
-    !isInMyAdded &&
-    (
-      visibilityData.profileVisible === false ||
-      visibilityData.profileVisible === "off"
-    );
-
-    // ❤️ Content Variables
-  let allPosts = [];
-  let allReels = [];
-  let profileHighlights = [];
-
-  // ❤️ Combined Posts + Reels Count
-  let totalContentCount = 0;
-
-  // ❤️ Firebase se dono collections ka total count
-  try {
-
-    const postsCountQuery =
-      window.rabtaFirebaseQuery(
-        window.rabtaFirebaseCollection(
-          window.rabtaDB,
-          "posts"
-        ),
-        window.rabtaFirebaseWhere(
-          "ownerUid",
-          "==",
-          p.uid
-        )
-      );
-
-    const reelsCountQuery =
-      window.rabtaFirebaseQuery(
-        window.rabtaFirebaseCollection(
-          window.rabtaDB,
-          "reels"
-        ),
-        window.rabtaFirebaseWhere(
-          "ownerUid",
-          "==",
-          p.uid
-        )
-      );
-
-    const countResults = await Promise.all([
-      window.rabtaGetCountFromServer(postsCountQuery),
-      window.rabtaGetCountFromServer(reelsCountQuery)
-    ]);
-
-    totalContentCount =
-      countResults[0].data().count +
-      countResults[1].data().count;
-
-  } catch(error) {
-
-    console.error("Rabta Combined Count Error:", error);
-
+const isInMyAdded = myConnectionLists.added.some(
+  function(person){
+    return String(person.uid) === String(p.uid);
   }
+);
 
-  // ❤️ Public / Unlocked Profile Content Load
-  if(!isPrivateProfile){
-
-    allPosts =
-      await window.rabtaLoadProfilePosts(p.uid, "post");
-
-    allReels =
-      await window.rabtaLoadProfilePosts(p.uid, "reel");
-
-    profileHighlights =
-      await window.rabtaLoadProfileHighlights(p.uid);
-
-    // ❤️ Count query fail ho toh loaded content se count
-    if(totalContentCount === 0){
-      totalContentCount =
-        allPosts.length + allReels.length;
-    }
-
+const isInMyAddedYou = myConnectionLists.addedYou.some(
+  function(person){
+    return String(person.uid) === String(p.uid);
   }
+);
+
+const myConnectionStatus =
+  isInMyAdded
+    ? "confirmed"
+    : isInMyAddedYou
+      ? "addBack"
+      : "";
+
+const isOwnProfile =
+  String(currentUid) === String(p.uid);
+  
+
+
   window.rabtaCurrentViewedProfile = {
     uid: p.uid,
     name: p.name,
@@ -26049,98 +25683,6 @@ if(
       min-height:100vh;
     ">
 
-
-  
-<!-- ❤️ Viewed Profile Pink Menu -->
-<div style="
-  display:flex;
-  justify-content:flex-end;
-  align-items:center;
-  position:relative;
-  height:38px;
-  margin-bottom:5px;
-">
-
-  <button
-    id="rabtaViewedProfileMenuButton"
-    type="button"
-    onclick="
-      event.stopPropagation();
-      const menu = document.getElementById('rabtaViewedProfileMenu');
-      menu.style.display =
-        menu.style.display === 'block' ? 'none' : 'block';
-    "
-    style="
-      border:0;
-      background:transparent;
-      padding:5px;
-      cursor:pointer;
-    "
-  >
-    <svg width="27" height="27" viewBox="0 0 25 25">
-      <path
-        d="
-          M3 4 H8
-          M3 8 H12
-          M3 12 H16
-          M3 16 H20
-          M3 20 H24
-        "
-        stroke="#ff1744"
-        stroke-width="2"
-        stroke-linecap="round"
-        fill="none"
-      />
-    </svg>
-  </button>
-
-  <div
-    id="rabtaViewedProfileMenu"
-    onclick="event.stopPropagation();"
-    style="
-      display:none;
-      position:absolute;
-      right:5px;
-      top:42px;
-      width:190px;
-      background:white;
-      padding:8px;
-      border-radius:14px;
-      box-shadow:0 5px 18px #0002;
-      z-index:99999;
-    "
-  >
-
-    <div
-      onclick="
-        document.getElementById('rabtaViewedProfileMenu').style.display='none';
-        window.rabtaShareViewedProfile();
-      "
-      class="rabtaMenuItem"
-    >📤 Share Profile</div>
-
-    <div
-      onclick="
-        document.getElementById('rabtaViewedProfileMenu').style.display='none';
-        window.rabtaBlockViewedProfile();
-      "
-      class="rabtaMenuItem"
-    >🚫 Block Profile</div>
-
-    <div
-      onclick="
-        document.getElementById('rabtaViewedProfileMenu').style.display='none';
-        window.rabtaReportViewedProfile();
-      "
-      class="rabtaMenuItem"
-    >⚠️ Report Profile</div>
-
-  </div>
-</div>
-</escape>
- 
-
-  
       <!-- ❤️ Profile Header -->
       <div style="
         display:flex;
@@ -26191,23 +25733,21 @@ if(
           text-align:center;
         ">
 
-          <!-- ❤️ Profile Counts — Public / Private -->
-
-<!-- Posts Count -->
+          <!-- ❤️ Posts Count -->
 <div
-  onclick="${isPrivateProfile ? "" : "rabtaShowConnectionList('posts')"}"
-  style="min-width:0;cursor:${isPrivateProfile ? "default" : "pointer"};"
+  onclick="rabtaShowConnectionList('posts')"
+  style="min-width:0;cursor:pointer;"
 >
   <div style="font-size:16px;font-weight:bold;">
-    ${totalContentCount}
+    ${allPosts.length}
   </div>
   <div style="font-size:10px;color:#777;">Posts</div>
 </div>
 
-<!-- Added You Count -->
+<!-- ❤️ Added You Count -->
 <div
-  onclick="${(isPrivateProfile && myConnectionStatus !== "confirmed") ? "" : "rabtaShowConnectionList('addedYou')"}"
-  style="min-width:0;cursor:${(isPrivateProfile && myConnectionStatus !== "confirmed") ? "default" : "pointer"};"
+  onclick="rabtaShowConnectionList('addedYou')"
+  style="min-width:0;cursor:pointer;"
 >
   <div style="font-size:16px;font-weight:bold;">
     ${connectionLists.addedYou.length}
@@ -26215,16 +25755,17 @@ if(
   <div style="font-size:10px;color:#777;">Added You</div>
 </div>
 
-<!-- Added Count -->
+<!-- ❤️ Added Count -->
 <div
-  onclick="${(isPrivateProfile && myConnectionStatus !== "confirmed") ? "" : "rabtaShowConnectionList('added')"}"
-  style="min-width:0;cursor:${(isPrivateProfile && myConnectionStatus !== "confirmed") ? "default" : "pointer"};"
+  onclick="rabtaShowConnectionList('added')"
+  style="min-width:0;cursor:pointer;"
 >
   <div style="font-size:16px;font-weight:bold;">
     ${connectionLists.added.length}
   </div>
   <div style="font-size:10px;color:#777;">Added</div>
 </div>
+
         </div>
 
       </div>
@@ -26255,60 +25796,49 @@ if(
 
 <!-- ❤️ Rabta Connection Actions -->
 ${!isOwnProfile ? `
-
 <div style="
-  display:flex;
-  gap:10px;
-  margin-top:14px;
-  align-items:center;
+display:flex;
+gap:10px;
+margin-top:14px;
+align-items:center;
 ">
 
-  <!-- ❤️ Add Button -->
-  <button
-    onclick="
-      window.rabtaProfileConnectionAction('${p.uid}', this);
-    "
-    data-rabta-connection-uid="${p.uid}"
-    style="
-    flex:1;
-    padding:11px 8px;
-    border:none;
-    border-radius:10px;
-    background:#ff1744;
-    color:white;
-    font-weight:bold;
-    font-size:13px;
-  ">
-    ${myConnectionStatus === "confirm" ? "💌 Confirm" :
-  myConnectionStatus === "confirmed" ? "❤️ Added" :
+<button onclick="
+window.rabtaProfileConnectionAction('${p.uid}', this)
+" style="
+flex:1;
+padding:11px 8px;
+border:none;
+border-radius:10px;
+background:#ff1744;
+color:white;
+font-weight:bold;
+font-size:13px;
+">
+${myConnectionStatus === "confirmed" ? "❤️ Added" :
   myConnectionStatus === "addBack" ? "💞 Add Back" :
   myConnectionStatus === "pending" ? "⏳ Requested" :
   "❤️ Add"}
-  </button>
+</button>
 
-  <!-- ❤️ Public Profile Only Message -->
-  ${!isPrivateProfile ? `
-
-    <button onclick="
-      openMatchChat('${String(p.name).replace(/'/g, "\\'")}')
-    " style="
-      flex:1;
-      padding:11px 8px;
-      border:none;
-      border-radius:10px;
-      background:#fff0f4;
-      color:#ff1744;
-      font-weight:bold;
-      font-size:13px;
-    ">
-      💬 Message
-    </button>
-
-  ` : ""}
+<button onclick="
+openMatchChat('${String(p.name).replace(/'/g, "\\'")}')
+" style="
+flex:1;
+padding:11px 8px;
+border:none;
+border-radius:10px;
+background:#fff0f4;
+color:#ff1744;
+font-weight:bold;
+font-size:13px;
+">
+💬 Message
+</button>
 
 </div>
-
 ` : ""}
+
 ${(
   window.rabtaAuth &&
   window.rabtaAuth.currentUser &&
@@ -26316,8 +25846,8 @@ ${(
 ) ? `
 
 <!-- ❤️ Rabta Viewed Profile Highlights -->
-${!isPrivateProfile && profileHighlights.length > 0 ? `
-  
+${profileHighlights.length > 0 ? `
+
   <div style="
     margin-top:20px;
     margin-bottom:15px;
@@ -26408,148 +25938,77 @@ ${!isPrivateProfile && profileHighlights.length > 0 ? `
 
 ` : ""}
 
-        ${
-        isPrivateProfile && !isOwnProfile
-        ? `
+      <!-- ❤️ POST / REEL Tabs -->
+      <div style="
+        display:flex;
+        margin-top:22px;
+        border-top:1px solid #eee;
+        border-bottom:1px solid #eee;
+      ">
 
-          <!-- 🔒 Instagram Style Private Profile -->
-
-          <div style="
-            width:100%;
-            min-height:320px;
-            box-sizing:border-box;
-            display:flex;
-            flex-direction:column;
-            align-items:center;
-            justify-content:center;
-            text-align:center;
-            padding:35px 20px;
+        <button
+          id="rabtaPostTab"
+          onclick="rabtaSwitchProfileTab('post')"
+          style="
+            flex:1;
+            padding:13px;
+            border:0;
             background:white;
-            border-top:1px solid #eee;
-          ">
+            color:#ff1744;
+            font-weight:bold;
+            border-bottom:2px solid #ff1744;
+          "
+        >
+          ▦ POST
+        </button>
 
-            <div style="
-              width:90px;
-              height:90px;
-              border:2px solid #ff4081;
-              border-radius:50%;
-              display:flex;
-              align-items:center;
-              justify-content:center;
-              background:#fff5f8;
-              font-size:45px;
-            ">
-              🙈
-            </div>
+        <button
+          id="rabtaReelTab"
+          onclick="rabtaSwitchProfileTab('reel')"
+          style="
+            flex:1;
+            padding:13px;
+            border:0;
+            background:white;
+            color:#888;
+            font-weight:bold;
+            border-bottom:2px solid transparent;
+          "
+        >
+          ▶ REEL
+        </button>
 
-            <div style="
-              font-size:20px;
-              font-weight:bold;
-              color:#262626;
-              margin-top:18px;
-            ">
-              This Account is Private
-            </div>
+      </div>
 
-            <div style="
-              font-size:13px;
-              color:#888;
-              margin-top:9px;
-              line-height:1.6;
-            ">
-              Add this account to see their photos and videos.
-            </div>
+      <!-- ❤️ Content Grid -->
+      <div
+        id="rabtaProfileContentGrid"
+        style="
+          display:grid;
+          grid-template-columns:repeat(3,minmax(0,1fr));
+          gap:2px;
+          margin-top:3px;
+        "
+      >
+        <p style="
+          grid-column:1/4;
+          text-align:center;
+          padding:25px;
+          color:#999;
+        ">
+          Loading Posts... ❤️
+        </p>
+      </div>
 
-            <div style="
-              margin-top:15px;
-              color:#ff1744;
-              font-size:14px;
-              font-weight:bold;
-            ">
-              🙈 Locked Profile
-            </div>
-
-          </div>
-
-        `
-        : `
-
-          <!-- ❤️ POST / REEL Tabs -->
-
-          <div style="
-            display:flex;
-            margin-top:22px;
-            border-top:1px solid #eee;
-            border-bottom:1px solid #eee;
-          ">
-
-            <button
-              id="rabtaPostTab"
-              onclick="rabtaSwitchProfileTab('post')"
-              style="
-                flex:1;
-                padding:13px;
-                border:0;
-                background:white;
-                color:#ff1744;
-                font-weight:bold;
-                border-bottom:2px solid #ff1744;
-              "
-            >
-              ▦ POST
-            </button>
-
-            <button
-              id="rabtaReelTab"
-              onclick="rabtaSwitchProfileTab('reel')"
-              style="
-                flex:1;
-                padding:13px;
-                border:0;
-                background:white;
-                color:#888;
-                font-weight:bold;
-                border-bottom:2px solid transparent;
-              "
-            >
-              ▶ REEL
-            </button>
-
-          </div>
-
-          <!-- ❤️ Content Grid -->
-
-          <div
-            id="rabtaProfileContentGrid"
-            style="
-              display:grid;
-              grid-template-columns:repeat(3,minmax(0,1fr));
-              gap:2px;
-              margin-top:3px;
-            "
-          >
-            <p style="
-              grid-column:1/4;
-              text-align:center;
-              padding:25px;
-              color:#999;
-            ">
-              Loading Posts... ❤️
-            </p>
-          </div>
-
-        `
-      }
 
         </div>
   ` : ""}
 
   `;
 
-  // ❤️ Private profile mein POST tab open na karo
-  if(!isPrivateProfile){
-    window.rabtaSwitchProfileTab("post");
-  }
+  // Default tab: POST
+  window.rabtaSwitchProfileTab("post");
+
 }
   
 // ❤️ Rabta Profile Tab Switch
@@ -27110,117 +26569,6 @@ matches = matches.filter(function(p){
   return !deletedChats.includes(p.name);
 });
 
-
-    // ❤️ Rabta: Firebase Only Chat List Filter
-
-const currentUser = window.rabtaAuth.currentUser;
-
-if(!currentUser){
-
-  matches = [];
-
-}else{
-
-  const chatProfiles = await Promise.all(
-
-    matches.map(async function(p){
-
-      try{
-
-        if(!p.uid || p.uid === currentUser.uid){
-          return null;
-        }
-
-        // Firebase Chat ID
-        const participants = [
-          currentUser.uid,
-          p.uid
-        ].sort();
-
-        const chatId = participants.join("_");
-
-        // Firebase Messages Load
-        const messagesRef =
-          window.rabtaFirebaseCollection(
-            window.rabtaDB,
-            "chats",
-            chatId,
-            "messages"
-          );
-
-        const snapshot =
-          await window.rabtaFirebaseGetDocs(messagesRef);
-
-  // ❤️ Rabta: Firebase Messages Store
-
-let firebaseMessages = [];
-
-snapshot.forEach(function(messageDoc){
-
-  const data = messageDoc.data();
-
-  if(
-    data.type === "audioCall" ||
-    data.type === "videoCall"
-  ){
-    return;
-  }
-
-  if(
-    data.text ||
-    data.mediaUrl ||
-    data.audio ||
-    data.media ||
-    data.type
-  ){
-
-    firebaseMessages.push({
-      ...data,
-      id: messageDoc.id
-    });
-
-  }
-
-});
-
-firebaseMessages.sort(function(a,b){
-
-  return Number(a.createdAt || 0) -
-         Number(b.createdAt || 0);
-
-});
-
-if(firebaseMessages.length === 0){
-  return null;
-}
-
-p._rabtaMessages = firebaseMessages;
-
-p._rabtaLastMessage =
-  firebaseMessages[firebaseMessages.length - 1];
-
-return p;
-
-      }catch(error){
-
-        console.error(
-          "Rabta Firebase Chat List Filter:",
-          p.name,
-          error
-        );
-
-        return null;
-
-      }
-
-    })
-
-  );
-
-  matches = chatProfiles.filter(Boolean);
-
-}
-  
     // ❤️ Rabta Chat List: Other Users Active Stories
 
 let rabtaChatStories = [];
@@ -29827,7 +29175,7 @@ text-align:left;">
 margin:6px 0 10px;
 color:#777;
 font-size:13px;">
-Apna account mein locked ya unlocked rakho.
+Apni profile ko Discover mein visible ya hidden rakho.
 </p>
 
 <button
@@ -29959,14 +29307,13 @@ async function toggleProfileVisibility(){
 
     localStorage.setItem(
       "profileVisible",
-      newVisible ? "👁️" : "🙈"
+      newVisible ? "on" : "off"
     );
 
     alert(
       newVisible
-                ? "👁️ account public hua !"
-                       : "🙈 account private hua !"
-
+        ? "👁️ Profile ab Discover mein visible hai!"
+        : "🙈 Profile ab Discover mein hidden hai!"
     );
 
     privacySettings();
@@ -31195,386 +30542,164 @@ font-weight:bold;
 </button> </div>  </div>  `;
 
 }
+  function showBlockedProfiles(){
 
-  
-// ❤️ Rabta Blocklist — Firebase Only
-async function showBlockedProfiles(){
+let blockedProfiles =
+JSON.parse(
+localStorage.getItem("blockedProfiles") || "[]"
+);
 
-  const user = window.rabtaAuth?.currentUser;
-  const app = document.getElementById("app");
+document.getElementById("app").innerHTML = `
 
-  if(!user){
-    alert("Bhai ❤️ Pehle Rabta mein login karo.");
-    return;
-  }
+<div class="page">
 
-  app.innerHTML = `
-    <div class="page">
-      <div class="card" style="
-        border-radius:28px;
-        border:1px solid #ffe1e8;
-        background:linear-gradient(180deg,#ffffff,#fff8fa);
-        box-shadow:0 12px 35px rgba(255,23,68,0.14);
-      ">
-        <div style="font-size:45px;">🚫</div>
-        <h2 style="color:#ff1744;">Blocked Profiles</h2>
-        <p style="color:#999;">Loading Blocklist...</p>
-      </div>
-    </div>
-  `;
+<div class="card" style="
+border-radius:28px;
+box-shadow:0 12px 35px rgba(255,23,68,0.14);
+border:1px solid #ffe1e8;
+background:linear-gradient(180deg,#ffffff,#fff8fa);
+">
 
-  try{
+<div style="
+font-size:45px;
+margin-bottom:5px;">
+🚫
+</div>
 
-    const blockedQuery = window.rabtaFirebaseQuery(
-      window.rabtaFirebaseCollection(
-        window.rabtaDB,
-        "blockedUsers"
-      ),
-      window.rabtaFirebaseWhere(
-        "blockerUid",
-        "==",
-        user.uid
-      )
-    );
+<h2 style="
+margin:5px 0;
+font-size:25px;
+font-weight:bold;
+color:#ff1744;">
+Blocked Profiles
+</h2>
 
-    const snapshot = await window.rabtaFirebaseGetDocs(
-      blockedQuery
-    );
+<p style="
+color:#999;
+font-size:13px;
+margin-bottom:20px;">
+${blockedProfiles.length} blocked profile${blockedProfiles.length === 1 ? "" : "s"}
+</p>
 
-    const blockedProfiles = [];
+${
+blockedProfiles.length === 0
 
-    snapshot.forEach(function(doc){
-      blockedProfiles.push({
-        id: doc.id,
-        ...doc.data()
-      });
-    });
+?
 
-    app.innerHTML = `
-      <div class="page">
-        <div class="card" style="
-          border-radius:28px;
-          box-shadow:0 12px 35px rgba(255,23,68,0.14);
-          border:1px solid #ffe1e8;
-          background:linear-gradient(180deg,#ffffff,#fff8fa);
-        ">
+`
+<div style="
+padding:25px 15px;
+text-align:center;
+color:#999;
+">
 
-          <div style="font-size:45px;">🚫</div>
+<div style="
+font-size:40px;
+margin-bottom:10px;">
+❤️
+</div>
 
-          <h2 style="
-            margin:5px 0;
-            font-size:25px;
-            color:#ff1744;
-          ">Blocked Profiles</h2>
+<p style="
+font-size:14px;
+margin:0;">
+Abhi koi blocked profile nahi hai.
+</p>
 
-          <p style="
-            color:#999;
-            font-size:13px;
-            margin-bottom:20px;
-          ">
-            ${blockedProfiles.length} blocked profile${blockedProfiles.length === 1 ? "" : "s"}
-          </p>
+</div>
+`
 
-          ${
-            blockedProfiles.length === 0
-            ? `
-              <div style="padding:25px 15px;text-align:center;color:#999;">
-                <div style="font-size:40px;">❤️</div>
-                <p>Abhi koi blocked profile nahi hai.</p>
-              </div>
-            `
-            : blockedProfiles.map(function(profile){
+:
 
-              const safeName = String(
-                profile.blockedName || "Rabta User"
-              ).replace(/[&<>"']/g, function(char){
-                return {
-                  "&":"&amp;",
-                  "<":"&lt;",
-                  ">":"&gt;",
-                  '"':"&quot;",
-                  "'":"&#39;"
-                }[char];
-              });
+blockedProfiles.map(function(name){
 
-              const safeUid = String(
-                profile.blockedUid || ""
-              );
+return `
 
-              return `
-                <div style="
-                  padding:13px;
-                  margin-bottom:10px;
-                  border:1px solid #ffe1e8;
-                  border-radius:18px;
-                  background:#fff5f8;
-                  text-align:left;
-                ">
-                  <div style="
-                    font-size:15px;
-                    font-weight:bold;
-                    color:#333;
-                  ">
-                    🚫 ${safeName}
-                  </div>
+<div style="
+display:flex;
+align-items:center;
+justify-content:space-between;
+gap:10px;
+padding:13px;
+margin-bottom:10px;
+border:1px solid #ffe1e8;
+border-radius:18px;
+background:#fff5f8;
+">
 
-                  <div style="
-                    font-size:12px;
-                    color:#888;
-                    margin-top:6px;
-                    word-break:break-all;
-                  ">
-                    User ID: ${safeUid}
-                  </div>
+<div style="
+font-size:15px;
+font-weight:bold;
+color:#333;
+">
+🚫 ${name}
+</div>
 
-                  <button
-                    type="button"
-                    onclick="unblockProfile('${safeUid}')"
-                    style="
-                      border:0;
-                      border-radius:16px;
-                      padding:9px 15px;
-                      margin-top:10px;
-                      background:#ff1744;
-                      color:white;
-                      font-size:12px;
-                      font-weight:bold;
-                    ">
-                    Unblock
-                  </button>
-                </div>
-              `;
-            }).join("")
-          }
+<button
+type="button"
+onclick="unblockProfile('${name}')"
+style="
+border:0;
+border-radius:16px;
+padding:9px 13px;
+background:#ff1744;
+color:white;
+font-size:12px;
+font-weight:bold;
+">
+Unblock
+</button>
 
-          <button
-            type="button"
-            onclick="settings()"
-            style="
-              width:100%;
-              padding:14px;
-              margin-top:10px;
-              border:1px solid #ff1744;
-              border-radius:20px;
-              background:white;
-              color:#ff1744;
-              font-size:15px;
-              font-weight:bold;
-            ">
-            ⬅️ Back to Settings
-          </button>
+</div>
 
-        </div>
-      </div>
-    `;
+`;
 
-  }catch(error){
+}).join("")
 
-    console.error("Rabta Firebase Blocklist Error:", error);
-
-    app.innerHTML = `
-      <div class="page">
-        <div class="card">
-          <h2 style="color:#ff1744;">Blocklist Load Nahi Hui</h2>
-          <p>Firebase se Blocklist load karte waqt problem aayi.</p>
-          <button onclick="settings()">Back to Settings</button>
-        </div>
-      </div>
-    `;
-  }
 }
 
+<button
+type="button"
+onclick="settings()"
+style="
+width:100%;
+padding:14px;
+margin-top:10px;
+border:1px solid #ff1744;
+border-radius:20px;
+background:white;
+color:#ff1744;
+font-size:15px;
+font-weight:bold;">
+⬅️ Back to Settings
+</button>
 
-// ❤️ Rabta Unblock — Firebase Only
-async function unblockProfile(blockedUid){
+</div>
+</div>
 
-  const user = window.rabtaAuth?.currentUser;
-
-  if(!user || !blockedUid){
-    alert("Bhai ❤️ User nahi mila.");
-    return;
+`;
   }
+  function unblockProfile(name){
 
-  try{
+let blockedProfiles =
+JSON.parse(
+localStorage.getItem("blockedProfiles") || "[]"
+);
 
-    const blockRef = window.rabtaFirebaseDoc(
-      window.rabtaDB,
-      "blockedUsers",
-      user.uid + "_" + blockedUid
-    );
+blockedProfiles =
+blockedProfiles.filter(function(profileName){
+return profileName !== name;
+});
 
-    await window.rabtaFirebaseDeleteDoc(blockRef);
+localStorage.setItem(
+"blockedProfiles",
+JSON.stringify(blockedProfiles)
+);
 
-    alert("✅ User unblock ho gaya hai ❤️");
+showBlockedProfiles();
 
-    await showBlockedProfiles();
-
-  }catch(error){
-
-    console.error("Rabta Firebase Unblock Error:", error);
-
-    alert(
-      "Bhai ❤️ Unblock nahi hua.\n" +
-      (error.message || error)
-    );
-  }
-}
-
-  
-// ❤️ Rabta Chat Unblock — Firebase Only
-window.rabtaUnblockChatProfile = async function(blockedUid){
-
-  const user = window.rabtaAuth?.currentUser;
-
-  if(!user || !blockedUid) return;
-
-  if(!confirm("Kya aap is user ko unblock karna chahte ho?")){
-    return;
-  }
-
-  try{
-
-    const blockRef = window.rabtaFirebaseDoc(
-      window.rabtaDB,
-      "blockedUsers",
-      user.uid + "_" + blockedUid
-    );
-
-    await window.rabtaFirebaseDeleteDoc(blockRef);
-
-    alert("❤️ User unblock ho gaya!");
-
-    window.rabtaChatBlocked = false;
-    window.rabtaBlockedByMe = false;
-    window.rabtaLastChatSignature = null;
-
-    const chatName = window.rabtaStoryReturnChatName;
-
-    if(chatName){
-      await openMatchChat(chatName);
-    }
-
-  }catch(error){
-
-    console.error("Rabta Chat Unblock Error:", error);
-
-    alert(
-      "Unblock nahi hua.\n" +
-      (error.message || error)
-    );
+alert("✅ " + name + " unblock ho gaya hai ❤️");
 
   }
-};
-
- 
-// ❤️ Rabta Block Profile — Firebase Only
-window.rabtaBlockProfileByUid = async function(blockedUid, blockedName){
-
-  const user = window.rabtaAuth?.currentUser;
-
-  if(!user || !blockedUid || blockedUid === user.uid){
-    alert("Bhai ❤️ Valid profile nahi mili.");
-    return;
-  }
-
-  if(!confirm("Kya aap is profile ko block karna chahte ho?")){
-    return;
-  }
-
-  try{
-
-    // Check karo profile pehle se blocked hai ya nahi
-    const existingQuery = window.rabtaFirebaseQuery(
-      window.rabtaFirebaseCollection(
-        window.rabtaDB,
-        "blockedUsers"
-      ),
-      window.rabtaFirebaseWhere(
-        "blockerUid",
-        "==",
-        user.uid
-      ),
-      window.rabtaFirebaseWhere(
-        "blockedUid",
-        "==",
-        blockedUid
-      )
-    );
-
-    const existingSnapshot =
-      await window.rabtaFirebaseGetDocs(existingQuery);
-
-    if(existingSnapshot.empty){
-
-      const blockRef = window.rabtaFirebaseDoc(
-        window.rabtaDB,
-        "blockedUsers",
-        user.uid + "_" + blockedUid
-      );
-
-      await window.rabtaFirebaseSetDoc(blockRef, {
-        blockerUid: user.uid,
-        blockedUid: blockedUid,
-        blockedName: blockedName || "Rabta User",
-        createdAt: Date.now()
-      });
-
-    }
-
-    alert("🚫 Profile Block ho gayi hai.");
-
-  }catch(error){
-
-    console.error("Rabta Block Profile Error:", error);
-
-    alert(
-      "Bhai ❤️ Profile block nahi hui.\n" +
-      (error.message || error)
-    );
-  }
-};
-
-
-// ❤️ View Profile Menu
-window.rabtaBlockViewedProfile = async function(){
-
-  const profile = window.rabtaCurrentViewedProfile;
-
-  if(!profile?.uid){
-    alert("Profile nahi mili.");
-    return;
-  }
-
-  await window.rabtaBlockProfileByUid(
-    profile.uid,
-    profile.name
-  );
-};
-
-
-// ❤️ Rabta Chat Block Profile
-window.rabtaBlockChatProfile = async function(blockedUid){
-
-  const profile = (window.rabtaCloudProfiles || []).find(
-    p => p.uid === blockedUid
-  );
-
-  await window.rabtaBlockProfileByUid(
-    blockedUid,
-    profile?.name || "Rabta User"
-  );
-
-  // ❤️ Chat Refresh
-  const chatName = window.rabtaStoryReturnChatName;
-
-  if(chatName){
-    window.rabtaLastChatSignature = null;
-    await openMatchChat(chatName);
-  }
-};
-
- 
- 
 function support(){
 
 document.getElementById("app").innerHTML=`
@@ -33582,7 +32707,6 @@ import {
   deleteDoc,
   collection,
   getDocs,
-    getCountFromServer,
   query,
   where,
   limit,
@@ -33632,51 +32756,6 @@ window.rabtaRTDBOnValue = onValue;
 window.rabtaRTDBOnDisconnect = onDisconnect;
 window.rabtaRTDBServerTimestamp = serverTimestamp;
 
-  // ❤️ Rabta: Kisi User ka Online Status Check
-window.rabtaCheckUserOnline = async function(uid){
-
-  if(!uid || !window.rabtaRTDB){
-    return false;
-  }
-
-  try{
-
-    const statusRef = databaseRef(
-      window.rabtaRTDB,
-      "status/" + uid
-    );
-
-    const snapshot = await new Promise(function(resolve, reject){
-
-      const unsubscribe = onValue(
-        statusRef,
-        function(dataSnapshot){
-          unsubscribe();
-          resolve(dataSnapshot);
-        },
-        function(error){
-          unsubscribe();
-          reject(error);
-        },
-        { onlyOnce:true }
-      );
-
-    });
-
-    const data = snapshot.val();
-
-    return !!(data && data.state === "online");
-
-  }catch(error){
-
-    console.log("Rabta Online Status Check:", error);
-
-    return false;
-
-  }
-
-};
-  
 console.log("❤️ Rabta Realtime Database Connected");
   
 window.rabtaFirebaseApp = rabtaApp;
@@ -41061,7 +40140,6 @@ window.rabtaDB = getFirestore(rabtaApp);
   // ❤️ Firebase functions ko global access do
 window.rabtaGetDoc = getDoc;
 window.rabtaDoc = doc;
-window.rabtaGetCountFromServer = getCountFromServer;
   
   // ❤️ RABTA ONLINE / OFFLINE PRESENCE
 
@@ -41784,8 +40862,7 @@ if(profileDoc.id === user.uid && includeSelf !== true){
         gender: data.gender || "",
         lookingFor: data.lookingFor || "",
         vibes: Array.isArray(data.vibes) ? data.vibes : [],
-photo: data.photo || data.profilePhoto || data.photoURL || "",
-profileVisible: data.profileVisible
+photo: data.photo || data.profilePhoto || data.photoURL || ""
       });
 
     });
@@ -42308,47 +41385,35 @@ window.rabtaLoadIncomingConnectionRequests = async function(){
     const profiles =
       await window.rabtaLoadPublicProfiles();
 
-    const incomingRequests = snapshot.docs
-  .map(function(requestDoc){
+    return snapshot.docs
+      .map(function(requestDoc){
 
-    const data = requestDoc.data();
+        const data = requestDoc.data();
 
-    const sender = profiles.find(function(profile){
-      return profile.uid === data.senderUid;
-    });
+        const sender = profiles.find(function(profile){
+          return profile.uid === data.senderUid;
+        });
 
-    return {
-      requestId: requestDoc.id,
-      senderUid: data.senderUid,
-      receiverUid: data.receiverUid,
-      status: data.status,
+        return {
+          requestId: requestDoc.id,
+          senderUid: data.senderUid,
+          receiverUid: data.receiverUid,
+          status: data.status,
 
-      name: sender ? sender.name : "Rabta User",
-      photo: sender ? sender.photo : ""
-    };
+          name: sender
+            ? sender.name
+            : "Rabta User",
 
-  })
-  .filter(function(request){
-    return request.status === "pending";
-  });
+          photo: sender
+            ? sender.photo
+            : ""
 
-// ❤️ Update Request Counting Badge
-const badge = document.getElementById(
-  "rabtaConnectionRequestBadge"
-);
+        };
 
-if(badge){
-
-  const count = incomingRequests.length;
-
-  badge.innerText = count > 99 ? "99+" : count;
-
-  badge.style.display =
-    count > 0 ? "block" : "none";
-
-}
-
-return incomingRequests;
+      })
+      .filter(function(request){
+        return request.status === "pending";
+      });
 
   }catch(error){
 
@@ -42414,24 +41479,6 @@ window.rabtaLoadMyConnectionStatuses = async function(){
 
     const statuses = {};
 
-    // ❤️ Current user ka Private / Public status
-const ownProfileSnapshot =
-  await window.rabtaFirebaseGetDoc(
-    window.rabtaFirebaseDoc(
-      window.rabtaDB,
-      "publicProfiles",
-      user.uid
-    )
-  );
-
-const ownProfileData = ownProfileSnapshot.exists()
-  ? ownProfileSnapshot.data()
-  : {};
-
-const isOwnPrivate =
-  ownProfileData.profileVisible === false ||
-  ownProfileData.profileVisible === "off";
-    
     // ❤️ Current user ne jo requests bheji hain
     sentSnapshot.docs.forEach(function(requestDoc){
 
@@ -42443,45 +41490,36 @@ const isOwnPrivate =
 
     });
 
-// ❤️ Current user ko jo requests mili hain
-receivedSnapshot.docs.forEach(function(requestDoc){
+    // ❤️ Current user ko jo requests mili hain
+    receivedSnapshot.docs.forEach(function(requestDoc){
 
-  const data = requestDoc.data();
-  const senderUid = data.senderUid;
+      const data = requestDoc.data();
+      const senderUid = data.senderUid;
 
-  if(!senderUid) return;
+      if(!senderUid) return;
 
-  // ❤️ Incoming pending request
-  if(data.status === "pending"){
+      if(data.status === "confirmed"){
 
-    if(isOwnPrivate){
-      statuses[senderUid] = "confirm";
-    }else{
-      statuses[senderUid] = "pending";
-    }
+        if(statuses[senderUid] === "confirmed"){
+          statuses[senderUid] = "confirmed";
+        }
 
-  }
+        else if(statuses[senderUid] === "pending"){
+          statuses[senderUid] = "pending";
+        }
 
-  // ❤️ Incoming confirmed request
-  else if(data.status === "confirmed"){
+        else{
+          statuses[senderUid] = "addBack";
+        }
 
-    if(statuses[senderUid] === "pending"){
+      }else if(!statuses[senderUid]){
 
-      statuses[senderUid] = "pending";
+        statuses[senderUid] = data.status;
 
-    }else if(statuses[senderUid] === "confirmed"){
+      }
 
-      statuses[senderUid] = "confirmed";
+    });
 
-    }else{
-
-      statuses[senderUid] = "addBack";
-
-    }
-
-  }
-
-});  
     return statuses;
 
   }catch(error){
@@ -42786,29 +41824,17 @@ window.rabtaAddBackFirebaseConnection = async function(otherUid){
     const existing =
       await window.rabtaFirebaseGetDoc(requestRef);
 
-   if(existing.exists()){
+    if(existing.exists()){
 
-  const data = existing.data();
+      const data = existing.data();
 
-  if(data.status === "confirmed"){
-    return true;
-  }
+      if(data.status === "confirmed"){
+        return true;
+      }
 
-  if(data.status === "pending"){
-    return true;
-  }
-
-  if(data.status === "rejected"){
-
-    await window.rabtaFirebaseDeleteDoc(requestRef);
-
-  }else{
-
-    return false;
-
-  }
-
-}
+      alert("Connection request pehle se pending hai ❤️");
+      return false;
+    }
 
     // ❤️ Firebase mein connection save
     await window.rabtaFirebaseSetDoc(requestRef, {
@@ -42820,16 +41846,12 @@ window.rabtaAddBackFirebaseConnection = async function(otherUid){
 
     });
 
-    // ❤️ Sirf Private account ko notification
-if(isPrivate){
-
-  await window.rabtaSaveConnectionNotification(
-    otherUid,
-    "connection_request",
-    requestId
-  );
-
-}
+    // ❤️ Add Back Connection Notification
+await window.rabtaSaveConnectionNotification(
+  otherUid,
+  isPrivate ? "connection_request" : "connection_added",
+  requestId
+);
   
     if(isPrivate){
       alert("❤️ Private account ko Add Back request bhej di!");
@@ -42848,50 +41870,17 @@ if(isPrivate){
   }
 
 };
-
   
-// ❤️ Rabta Profile Add / Add Back / Cancel / Remove
+   // ❤️ Rabta Profile Add / Add Back Action
 window.rabtaProfileConnectionAction = async function(otherUid, button){
 
   if(!otherUid || !button) return;
 
-  const user = window.rabtaAuth?.currentUser;
+  const user = window.rabtaAuth.currentUser;
 
   if(!user){
     alert("Pehle Rabta mein login karo ❤️");
     return;
-  }
-
-  // ❤️ All Buttons Sync
-  function setButton(status){
-
-    const allButtons = document.querySelectorAll(
-      "[data-rabta-connection-uid]"
-    );
-
-    allButtons.forEach(function(btn){
-
-      if(
-        String(btn.dataset.rabtaConnectionUid) !==
-        String(otherUid)
-      ) return;
-
-      btn.disabled = false;
-
-      if(status === "confirm"){
-        btn.innerText = "💌 Confirm";
-      }else if(status === "confirmed"){
-        btn.innerText = "❤️ Added";
-      }else if(status === "pending"){
-        btn.innerText = "⏳ Requested";
-      }else if(status === "addBack"){
-        btn.innerText = "💞 Add Back";
-      }else{
-        btn.innerText = "❤️ Add";
-      }
-
-    });
-
   }
 
   try{
@@ -42904,244 +41893,17 @@ window.rabtaProfileConnectionAction = async function(otherUid, button){
 
     const status = statuses[otherUid] || "";
 
-    // ❤️ Incoming Private Request Confirm / Reject
-    if(status === "confirm"){
-
-      const choice = confirm(
-        "❤️ Kya tum is user ki request Confirm karna chahte ho?\n\n" +
-        "OK = Confirm\n" +
-        "Cancel = Reject"
-      );
-
-      const requestId = otherUid + "_" + user.uid;
-
-      const requestRef = window.rabtaFirebaseDoc(
-        window.rabtaDB,
-        "connectionRequests",
-        requestId
-      );
-
-      const requestSnapshot =
-        await window.rabtaFirebaseGetDoc(requestRef);
-
-      if(!requestSnapshot.exists()){
-        alert("Request nahi mili ❤️");
-        return;
-      }
-
-      const requestData = requestSnapshot.data();
-
-      if(
-        requestData.receiverUid !== user.uid ||
-        requestData.status !== "pending"
-      ){
-        alert("Request ka status badal chuka hai ❤️");
-        return;
-      }
-
-      await window.rabtaFirebaseSetDoc(
-        requestRef,
-        {
-          status: choice ? "confirmed" : "rejected"
-        },
-        { merge: true }
-      );
-
-      if(choice){
-
-        await window.rabtaSaveConnectionNotification(
-          otherUid,
-          "connection_confirmed",
-          requestId
-        );
-
-        alert("❤️ Request Confirm ho gayi!");
-
-      }else{
-
-        alert("Request Reject ho gayi ❤️");
-
-      }
-
-      window.rabtaConnectionStatuses =
-        await window.rabtaLoadMyConnectionStatuses();
-
-      window.rabtaCloudProfiles = null;
-
-      setButton(
-        window.rabtaConnectionStatuses[otherUid] || ""
-      );
-
-      return;
-    }
-
-    // ❤️ Already Added: Remove Confirmed Connection
-    if(status === "confirmed"){
-
-      const confirmRemove = confirm(
-        "❤️ Kya tum is user ko Added list se remove karna chahte ho?"
-      );
-
-      if(!confirmRemove){
-        setButton("confirmed");
-        return;
-      }
-
-      const requestQuery =
-        window.rabtaFirebaseQuery(
-          window.rabtaFirebaseCollection(
-            window.rabtaDB,
-            "connectionRequests"
-          ),
-          window.rabtaFirebaseWhere(
-            "senderUid",
-            "==",
-            user.uid
-          ),
-          window.rabtaFirebaseWhere(
-            "receiverUid",
-            "==",
-            otherUid
-          )
-        );
-
-      const snapshot =
-        await window.rabtaFirebaseGetDocs(requestQuery);
-
-      for(const requestDoc of snapshot.docs){
-
-        if(requestDoc.data().status !== "confirmed"){
-          continue;
-        }
-
-        await window.rabtaFirebaseDeleteDoc(
-          window.rabtaFirebaseDoc(
-            window.rabtaDB,
-            "connectionRequests",
-            requestDoc.id
-          )
-        );
-
-      }
-
-      window.rabtaConnectionStatuses =
-        await window.rabtaLoadMyConnectionStatuses();
-
-      window.rabtaLastConnectionLists =
-        await window.rabtaLoadProfileConnections(user.uid);
-
-      window.rabtaCloudProfiles = null;
-
-      const currentProfileInfo =
-        window.rabtaCurrentViewedProfile;
-
-      if(
-        currentProfileInfo &&
-        String(currentProfileInfo.uid) === String(otherUid)
-      ){
-
-        window.rabtaOpeningProfileUid = otherUid;
-
-        await viewMatchProfile(
-          currentProfileInfo.name,
-          currentProfileInfo.source
-        );
-
-      }else{
-
-        setButton(
-          window.rabtaConnectionStatuses[otherUid] || ""
-        );
-
-      }
-
-      alert("❤️ Connection remove ho gaya!");
-
-      return;
-    }
-
-    // ❤️ Cancel Outgoing Pending Request
-    if(status === "pending"){
-
-      const requestId = user.uid + "_" + otherUid;
-
-      const requestRef = window.rabtaFirebaseDoc(
-        window.rabtaDB,
-        "connectionRequests",
-        requestId
-      );
-
-      const requestSnapshot =
-        await window.rabtaFirebaseGetDoc(requestRef);
-
-      if(!requestSnapshot.exists()){
-
-        // Ye incoming pending request ho sakti hai.
-        setButton("pending");
-        return;
-
-      }
-
-      const requestData = requestSnapshot.data();
-
-      // ❤️ Sirf apni bheji hui pending request cancel hogi
-      if(
-        requestData.senderUid !== user.uid ||
-        requestData.receiverUid !== otherUid ||
-        requestData.status !== "pending"
-      ){
-
-        setButton("pending");
-        return;
-
-      }
-
-      const cancelChoice = confirm(
-        "❤️ Kya tum apni connection request cancel karna chahte ho?"
-      );
-
-      if(!cancelChoice){
-        setButton("pending");
-        return;
-      }
-
-      await window.rabtaFirebaseDeleteDoc(requestRef);
-
-      // ❤️ Firebase status refresh
-      window.rabtaConnectionStatuses =
-        await window.rabtaLoadMyConnectionStatuses();
-
-      window.rabtaCloudProfiles = null;
-
-setButton(
-  window.rabtaConnectionStatuses[otherUid] || ""
-);
-  
-      // ❤️ Agar isi user ki profile khuli hai toh reload
-      const currentProfileInfo =
-        window.rabtaCurrentViewedProfile;
-
-      if(
-        currentProfileInfo &&
-        String(currentProfileInfo.uid) === String(otherUid)
-      ){
-
-        window.rabtaOpeningProfileUid = otherUid;
-
-        await viewMatchProfile(
-          currentProfileInfo.name,
-          currentProfileInfo.source
-        );
-
-      }
-
-      alert("❤️ Request cancel ho gayi!");
-
-      return;
-    }
-
-    // ❤️ Add Back / New Request
     let success = false;
+
+    if(status === "confirmed"){
+      button.innerText = "❤️ Added";
+      return;
+    }
+
+    if(status === "pending"){
+      button.innerText = "⏳ Requested";
+      return;
+    }
 
     if(status === "addBack"){
 
@@ -43156,27 +41918,30 @@ setButton(
     }
 
     if(!success){
-      setButton(status);
+      button.innerText =
+        status === "addBack" ? "💞 Add Back" : "❤️ Add";
       return;
     }
 
-    window.rabtaConnectionStatuses =
+    const updatedStatuses =
       await window.rabtaLoadMyConnectionStatuses();
 
-    setButton(
-      window.rabtaConnectionStatuses[otherUid] || ""
-    );
+    const updatedStatus =
+      updatedStatuses[otherUid] || "";
+
+    button.innerText =
+      updatedStatus === "confirmed" ? "❤️ Added" :
+      updatedStatus === "pending" ? "⏳ Requested" :
+      updatedStatus === "addBack" ? "💞 Add Back" :
+      "❤️ Add";
 
   }catch(error){
 
-    console.error("Rabta Connection Error:", error);
+    console.error("Rabta Profile Connection Error:", error);
 
-    alert(
-      "Connection update nahi hua: " +
-      error.message
-    );
+    alert("Connection update nahi hua: " + error.message);
 
-    setButton("");
+    button.innerText = "❤️ Add";
 
   }finally{
 
@@ -43185,7 +41950,7 @@ setButton(
   }
 
 };
-
+  
   // ❤️ Rabta Logout Function
 window.rabtaLogout = async function(){
 
@@ -43825,7 +42590,7 @@ const myHighlights =
     font-weight:bold;
     color:#ff1744;
   ">
-     Profile Visibility
+    👁️ Profile Visibility
 
     <div style="
       font-size:11px;
@@ -43834,9 +42599,9 @@ const myHighlights =
         ? "#2e7d32"
         : "#777"};
     ">
-            ${localStorage.getItem("profileVisible") !== "off"
-              ? "👁️ ON"
-        : "🙈 OFF"}
+      ${localStorage.getItem("profileVisible") !== "off"
+        ? "🟢 ON"
+        : "🔴 OFF"}
     </div>
   </div>
 
@@ -44495,7 +43260,8 @@ setTimeout(function(){
 
 }, 1000);
 
-  // ❤️ Rabta Load Notifications — Cancelled Requests Filter
+  // ❤️ Rabta Load Notifications From Firebase
+
 window.rabtaLoadNotificationsFromFirebase = async function(){
 
   try {
@@ -44506,12 +43272,15 @@ window.rabtaLoadNotificationsFromFirebase = async function(){
       return [];
     }
 
+    const notificationsRef =
+      window.rabtaFirebaseCollection(
+        window.rabtaDB,
+        "notifications"
+      );
+
     const notificationsQuery =
       window.rabtaFirebaseQuery(
-        window.rabtaFirebaseCollection(
-          window.rabtaDB,
-          "notifications"
-        ),
+        notificationsRef,
         window.rabtaFirebaseWhere(
           "recipientUid",
           "==",
@@ -44524,7 +43293,7 @@ window.rabtaLoadNotificationsFromFirebase = async function(){
         notificationsQuery
       );
 
-    let notifications = snapshot.docs.map(function(doc){
+    const notifications = snapshot.docs.map(function(doc){
 
       return {
         id: doc.id,
@@ -44533,73 +43302,15 @@ window.rabtaLoadNotificationsFromFirebase = async function(){
 
     });
 
-    // ❤️ Cancelled / Rejected / Confirmed request notifications hide
-    const filteredNotifications = [];
-
-    for(const item of notifications){
-
-      if(item.action === "connection_request"){
-
-        const requestId = item.contentId;
-
-        if(!requestId){
-          continue;
-        }
-
-        const requestRef =
-          window.rabtaFirebaseDoc(
-            window.rabtaDB,
-            "connectionRequests",
-            requestId
-          );
-
-        let requestSnapshot;
-
-try{
-
-  requestSnapshot =
-    await window.rabtaFirebaseGetDoc(requestRef);
-
-}catch(requestError){
-
-  console.log(
-    "Purani ya cancelled request notification hide:",
-    requestId
-  );
-
-  continue;
-
-}
-
-if(!requestSnapshot.exists()){
-  continue;
-}
-
-        const requestData = requestSnapshot.data();
-
-        if(
-          requestData.status !== "pending" ||
-          requestData.senderUid !== item.actorUid ||
-          requestData.receiverUid !== user.uid
-        ){
-          continue;
-        }
-
-      }
-
-      filteredNotifications.push(item);
-
-    }
-
-    // ❤️ Newest First
-    filteredNotifications.sort(function(a, b){
+    // ❤️ Newest Notification First
+    notifications.sort(function(a, b){
 
       return Number(b.createdAt || 0) -
              Number(a.createdAt || 0);
 
     });
 
-    return filteredNotifications;
+    return notifications;
 
   } catch(error) {
 
@@ -44608,16 +43319,12 @@ if(!requestSnapshot.exists()){
       error
     );
 
-    alert(
-      "Notifications load nahi hui: " +
-      error.message
-    );
+    alert("Notifications load nahi hui: " + error.message);
 
     return [];
 
   }
-
-};
+  }
   
   // ❤️ Rabta Full Screen Notifications
 
@@ -44746,9 +43453,8 @@ window.rabtaOpenNotifications = async function(){
   }
 
   // ❤️ Notification Cards
-  
-notifications.forEach(async function(item){
-  
+  notifications.forEach(function(item){
+
     const card = document.createElement("div");
 
     card.style.cssText = `
@@ -44868,96 +43574,153 @@ icon.style.fontSize = "23px";
     card.appendChild(details);
     card.appendChild(icon);
 
-     // ❤️ Connection Action Buttons — Common Firebase Function
-    if(
-      item.action === "connection_request" ||
-      item.action === "connection_added"
-    ){
+    // ❤️ Connection Action Buttons
+if(
+  item.action === "connection_request" ||
+  item.action === "connection_added"
+){
 
-      const buttonBox = document.createElement("div");
+  const buttonBox = document.createElement("div");
 
-      buttonBox.style.cssText = `
-        width:auto;
-        display:flex;
-        gap:5px;
-        margin-top:0;
-        flex-shrink:0;
-        align-items:center;
-      `;
+  buttonBox.style.cssText = `
+    width:auto;
+    display:flex;
+    gap:5px;
+    margin-top:0;
+    flex-shrink:0;
+    align-items:center;
+  `;
 
-      const myStatuses =
-        await window.rabtaLoadMyConnectionStatuses();
+  // ❤️ Confirm Button
+  if(item.action === "connection_request"){
 
-      const connectionStatus =
-        myStatuses[item.actorUid] || "";
+    const confirmButton = document.createElement("button");
 
-      const actionButton = document.createElement("button");
+    confirmButton.textContent = "❤️ Confirm";
 
-      actionButton.dataset.rabtaConnectionUid = item.actorUid;
+    confirmButton.style.cssText = `
+      flex:1;
+      border:0;
+      border-radius:10px;
+      padding:10px;
+      background:#ff1744;
+      color:white;
+      font-weight:bold;
+    `;
 
-      actionButton.textContent =
-        connectionStatus === "confirm" ? "💌 Confirm" :
-        connectionStatus === "confirmed" ? "❤️ Added" :
-        connectionStatus === "addBack" ? "💞 Add Back" :
-        connectionStatus === "pending" ? "⏳ Requested" :
-        "❤️ Add";
+    confirmButton.onclick = async function(event){
 
-      actionButton.style.cssText = `
-        flex:none;
-        border:1px solid #ff1744;
-        border-radius:8px;
-        padding:7px 10px;
-        background:#ff1744;
-        color:white;
-        font-size:11px;
-        font-weight:bold;
-        white-space:nowrap;
-        min-width:65px;
-      `;
+      event.stopPropagation();
 
-      actionButton.onclick = async function(event){
+      confirmButton.disabled = true;
+      confirmButton.textContent = "Please wait...";
 
-        event.stopPropagation();
+      await window.rabtaHandleFirebaseIncoming(
+        item.contentId,
+        "confirmed",
+        item.actorName
+      );
 
-        await window.rabtaProfileConnectionAction(
-          item.actorUid,
-          actionButton
+      screen.remove();
+      await window.rabtaOpenNotifications();
+
+    };
+
+    buttonBox.appendChild(confirmButton);
+
+    // ❤️ Reject Button
+    const rejectButton = document.createElement("button");
+
+    rejectButton.textContent = "Reject";
+
+    rejectButton.style.cssText = `
+      flex:1;
+      border:1px solid #ff1744;
+      border-radius:10px;
+      padding:10px;
+      background:white;
+      color:#ff1744;
+      font-weight:bold;
+    `;
+
+    rejectButton.onclick = async function(event){
+
+      event.stopPropagation();
+
+      if(!confirm("Request reject karni hai?")){
+        return;
+      }
+
+      rejectButton.disabled = true;
+
+      await window.rabtaHandleFirebaseIncoming(
+        item.contentId,
+        "rejected",
+        item.actorName
+      );
+
+      screen.remove();
+      await window.rabtaOpenNotifications();
+
+    };
+
+    buttonBox.appendChild(rejectButton);
+
+  }
+
+  // ❤️ Add Back Button
+  if(item.action === "connection_added"){
+
+    const addBackButton = document.createElement("button");
+
+    addBackButton.textContent = "💞 Add Back";
+
+    addBackButton.style.cssText = `
+      flex:none;
+      border:0;
+      border-radius:8px;
+      padding:7px 10px;
+      background:#ff1744;
+      color:white;
+      font-size:11px;
+      font-weight:bold;
+      white-space:nowrap;
+      min-width:65px;
+    `;
+
+    addBackButton.onclick = async function(event){
+
+      event.stopPropagation();
+
+      addBackButton.disabled = true;
+      addBackButton.textContent = "Please wait...";
+
+      const success =
+        await window.rabtaAddBackFirebaseConnection(
+          item.actorUid
         );
 
-        // ❤️ Check latest Firebase status
-        const latestStatuses =
-          await window.rabtaLoadMyConnectionStatuses();
+      if(success){
 
-        const latestStatus =
-          latestStatuses[item.actorUid] || "";
+        screen.remove();
+        await window.rabtaOpenNotifications();
 
-        // ❤️ Reject hone par notification delete
-        if(
-          connectionStatus === "confirm" &&
-          latestStatus === ""
-        ){
+      }else{
 
-          const notificationRef =
-            window.rabtaFirebaseDoc(
-              window.rabtaDB,
-              "notifications",
-              item.id
-            );
+        addBackButton.disabled = false;
+        addBackButton.textContent = "💞 Add Back";
 
-          await window.rabtaFirebaseDeleteDoc(
-            notificationRef
-          );
+      }
 
-          card.remove();
+    };
 
-        }
+    buttonBox.appendChild(addBackButton);
 
-      };
+  }
 
-      buttonBox.appendChild(actionButton);
-      card.appendChild(buttonBox);
+  card.appendChild(buttonBox);
 
-    }
+}
   
     // ❤️ Long Press Delete Button
 
