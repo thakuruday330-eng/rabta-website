@@ -39732,6 +39732,82 @@ window.rabtaCreatePhotoMusicVideo = async function(
 
 };
 
+  // ❤️ Rabta Universal FFmpeg: Video + Music Merge
+
+window.rabtaCreateVideoMusicVideo = async function(
+  videoFile,
+  musicFile,
+  musicStartTime
+){
+
+  if(!videoFile || !musicFile){
+    throw new Error("Video aur music dono select karo.");
+  }
+
+  const ffmpeg = await window.rabtaLoadFFmpeg();
+
+  const videoBytes = new Uint8Array(
+    await videoFile.arrayBuffer()
+  );
+
+  const musicBytes = new Uint8Array(
+    await musicFile.arrayBuffer()
+  );
+
+  const videoName = "rabta-input-video";
+  const musicName = "rabta-selected-music";
+  const outputName = "rabta-video-music.mp4";
+
+  await ffmpeg.writeFile(videoName, videoBytes);
+  await ffmpeg.writeFile(musicName, musicBytes);
+
+  const start = Math.max(
+    0,
+    Number(musicStartTime) || 0
+  );
+
+  const result = await ffmpeg.exec([
+
+    "-i", videoName,
+
+    "-ss", String(start),
+    "-stream_loop", "-1",
+    "-i", musicName,
+
+    "-map", "0:v:0",
+    "-map", "1:a:0",
+
+    "-c:v", "libx264",
+    "-preset", "ultrafast",
+    "-pix_fmt", "yuv420p",
+
+    "-c:a", "aac",
+    "-b:a", "128k",
+
+    "-shortest",
+    "-movflags", "+faststart",
+
+    outputName
+
+  ]);
+
+  if(result !== 0){
+    throw new Error("Video aur music merge nahi ho paye.");
+  }
+
+  const outputBytes = await ffmpeg.readFile(outputName);
+
+  return new File(
+    [new Blob(
+      [outputBytes],
+      {type:"video/mp4"}
+    )],
+    "rabta-video-music.mp4",
+    {type:"video/mp4"}
+  );
+
+};
+
   
   // ❤️ Rabta Posts / Reels Media Upload
 window.rabtaUploadPostMedia = async function(file, mediaType){
@@ -39815,6 +39891,7 @@ window.rabtaUploadPostMedia = async function(file, mediaType){
 
     // ❤️ Media Cloudinary par upload
    let photoMusicMerged = false;
+    let musicMerged = false;
 let mediaType =
   file.type && file.type.startsWith("video/")
   ? "video"
@@ -39835,6 +39912,24 @@ if(
 
   mediaType = "video";
   photoMusicMerged = true;
+  musicMerged = true;
+}
+
+// ❤️ Video + Selected Music = Merged MP4
+else if(
+  mediaType === "video" &&
+  musicData &&
+  musicData.musicFile
+){
+
+  file = await window.rabtaCreateVideoMusicVideo(
+    file,
+    musicData.musicFile,
+    musicData.musicStartTime || 0
+  );
+
+  mediaType = "video";
+  musicMerged = true;
 }
 
 // ❤️ Cloudinary Upload
@@ -39898,6 +39993,8 @@ if(musicData && musicData.musicFile){
       mediaType: mediaType,
 
       photoMusicMerged: photoMusicMerged,
+
+      musicMerged: musicMerged,
 
       caption: String(caption || "").trim(),
 
@@ -42500,7 +42597,7 @@ let rabtaReelAudio = null;
 
 if(
   item.musicUrl &&
-  !item.photoMusicMerged
+  !item.musicMerged
 ){
 
   // Original video sound mute
