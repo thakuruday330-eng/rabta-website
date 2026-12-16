@@ -18176,30 +18176,44 @@ rabtaFilterOverlay.innerHTML = `
 cameraScreen.appendChild(rabtaFilterOverlay);
 
 
-// ❤️ Rabta — Filter Categories
+// ❤️ Rabta — Correct Filter Categories
 
 const rabtaFilterCategoryList = {
+
   "All": null,
 
   "Portrait": [
-    "Oslo","Lark","Reyes","Juno","Mayfair","Rise"
+    "Oslo","Lark","Reyes","Juno","Mayfair","Rise",
+    "Soft Glow","Blush","Peach","Dream","Angel",
+    "Vanilla","Cloud Nine","Fairy","Morning"
   ],
 
   "Warm": [
-    "Golden","Valencia","Amaro","Nashville"
+    "Golden","Valencia","Amaro","Nashville",
+    "Honey","Sunset","Peach","Golden Hour",
+    "Cocoa","Caramel","Cinnamon","Mocha",
+    "Latte","Vanilla","Amber","Coral",
+    "Bright Day","Sunshine","Warm Light","Movie Gold"
   ],
 
   "Vintage": [
-    "Reyes","Gingham","Aden","Hudson","Lo-Fi"
+    "Reyes","Gingham","Aden","Hudson","Lo-Fi",
+    "Retro Film","Cinema","Film Fade","Vintage Gold",
+    "Old Camera","Matte","Classic","Silver"
   ],
 
   "B&W": [
-    "Moon","Inkwell"
+    "Moon","Inkwell","Noir","Silver"
   ],
 
   "Cool": [
-    "Oslo","Perpetua","Clarendon","X-Pro"
+    "Oslo","Perpetua","Clarendon","X-Pro",
+    "Ocean","Lavender","Arctic","Sky Blue",
+    "Ice Blue","Aqua","Turquoise","Deep Sea",
+    "Mint","Emerald","Forest","Midnight",
+    "Cool Light","Electric","Cyber","Chrome"
   ]
+
 };
 
 const categoryBox =
@@ -18514,64 +18528,104 @@ button.style.display =
       justify-content:center;
     `;
 
-    // ❤️ Save / Unsave Filter
+    // ❤️ Rabta — Instant Firebase Save / Unsave
 
-    saveButton.onclick = async function(event){
+saveButton.onclick = async function(event){
 
-      event.preventDefault();
-      event.stopPropagation();
+  event.preventDefault();
+  event.stopPropagation();
 
-      const alreadySaved =
-        rabtaSavedCameraFilters.includes(name);
+  const alreadySaved =
+    rabtaSavedCameraFilters.includes(name);
 
-      const updatedFilters = alreadySaved
-        ? rabtaSavedCameraFilters.filter(n => n !== name)
-        : [...rabtaSavedCameraFilters, name];
+  const updatedFilters = alreadySaved
+    ? rabtaSavedCameraFilters.filter(n => n !== name)
+    : [...rabtaSavedCameraFilters, name];
 
-  // ❤️ Camera Carousel — Live Save / Unsave
+  const carouselButton = [
+    ...cameraFiltersRow.querySelectorAll("[data-camfilter]")
+  ].find(button => button.dataset.camname === name);
 
-const carouselButton = [
-  ...cameraFiltersRow.querySelectorAll("[data-camfilter]")
-].find(button => button.dataset.camname === name);
+  // ❤️ Pehle turant Firebase wali list aur UI update
+  rabtaSavedCameraFilters = updatedFilters;
 
-if(carouselButton){
+  if(carouselButton){
 
-  carouselButton.dataset.rabtaSaved =
-    alreadySaved ? "no" : "yes";
+    carouselButton.dataset.rabtaSaved =
+      alreadySaved ? "no" : "yes";
 
-  carouselButton.style.display =
-    alreadySaved ? "none" : "flex";
+    carouselButton.style.display =
+      alreadySaved ? "none" : "flex";
+  }
 
-}
+  // ❤️ Bookmark icon update
+  const svg = saveButton.querySelector("svg");
 
-      try{
+  svg.setAttribute(
+    "fill",
+    alreadySaved ? "none" : "#ff4081"
+  );
 
-        await window.rabtaSaveCameraFilters(updatedFilters);
+  svg.setAttribute(
+    "stroke",
+    alreadySaved ? "white" : "#ff4081"
+  );
 
-        rabtaSavedCameraFilters = updatedFilters;
+  // ❤️ Agar active filter Unsave hua
+  if(alreadySaved &&
+     typeof rabtaActiveCenterFilter !== "undefined" &&
+     rabtaActiveCenterFilter === carouselButton){
 
-        saveButton.querySelector("svg").setAttribute(
-          "fill",
-          alreadySaved ? "none" : "#ff4081"
-        );
+    rabtaActiveCenterFilter = null;
+    video.style.filter = "none";
 
-        saveButton.querySelector("svg").setAttribute(
-          "stroke",
-          alreadySaved ? "white" : "#ff4081"
-        );
+    rabtaFilterNameButton.style.display = "none";
+  }
 
-        console.log("❤️ Saved Filters:", updatedFilters);
+  // ❤️ Firebase mein permanent save
+  try{
 
-      }catch(error){
+    await window.rabtaSaveCameraFilters(updatedFilters);
 
-        console.error("Filter Save Error:", error);
+    console.log(
+      "❤️ Firebase Filters Updated:",
+      updatedFilters
+    );
 
-        alert("Filter save nahi hua. Firebase connection check karo.");
+  }catch(error){
 
-      }
+    console.error("Firebase Filter Error:",error);
 
-    };
+    // ❤️ Firebase error par purani state restore
+    rabtaSavedCameraFilters = alreadySaved
+      ? [...updatedFilters, name]
+      : updatedFilters.filter(n => n !== name);
 
+    if(carouselButton){
+
+      carouselButton.dataset.rabtaSaved =
+        alreadySaved ? "yes" : "no";
+
+      carouselButton.style.display =
+        alreadySaved ? "flex" : "none";
+    }
+
+    svg.setAttribute(
+      "fill",
+      alreadySaved ? "#ff4081" : "none"
+    );
+
+    svg.setAttribute(
+      "stroke",
+      alreadySaved ? "#ff4081" : "white"
+    );
+
+    alert("Firebase update nahi hua bhai. Dobara try karo.");
+
+  }
+
+};
+   
     item.appendChild(preview);
     item.appendChild(title);
     item.appendChild(saveButton);
@@ -18592,8 +18646,39 @@ if(carouselButton){
 
 }
 
-rabtaRenderFilterOverlay();
+// ❤️ Camera Open — Firebase Filters Auto Load
 
+rabtaRenderFilterOverlay().then(function(){
+
+  cameraFiltersRow.querySelectorAll(
+    "[data-camfilter]"
+  ).forEach(function(button){
+
+    const name = button.dataset.camname;
+
+    if(name === "Original") return;
+
+    const saved =
+      rabtaSavedCameraFilters.includes(name);
+
+    button.dataset.rabtaSaved =
+      saved ? "yes" : "no";
+
+    button.style.display =
+      saved ? "flex" : "none";
+
+  });
+
+  console.log(
+    "❤️ Rabta Camera Filters Loaded:",
+    rabtaSavedCameraFilters
+  );
+
+}).catch(function(error){
+
+  console.error("Camera Filters Load Error:",error);
+
+});
 
   // ❤️ Rabta — Full Screen Filter Overlay + Scroll Memory
 
@@ -18633,28 +18718,39 @@ function rabtaCloseFilterOverlay(){
 
 }
 
-
-  // ❤️ Rabta — Prevent Gallery Swipe While Filter Overlay Is Open
+// ❤️ Rabta — Filter Overlay Gallery Swipe Protection
 
 rabtaFilterOverlay.addEventListener("touchstart", function(event){
 
-  if(rabtaFilterOverlay.style.display === "flex"){
-    window.rabtaFilterOverlayTouchActive = true;
-  }
+  window.rabtaFilterOverlayTouchActive = true;
+
+  // Gallery swipe handler tak event nahi jaane do
+  event.stopPropagation();
 
 },{passive:true});
 
+rabtaFilterOverlay.addEventListener("touchmove", function(event){
 
-rabtaFilterOverlay.addEventListener("touchend", function(){
+  window.rabtaFilterOverlayTouchActive = true;
 
-  window.rabtaFilterOverlayTouchActive = false;
+  // Overlay ke andar vertical scrolling allowed rahegi
+  event.stopPropagation();
 
 },{passive:true});
 
-
-rabtaFilterOverlay.addEventListener("touchcancel", function(){
+rabtaFilterOverlay.addEventListener("touchend", function(event){
 
   window.rabtaFilterOverlayTouchActive = false;
+
+  event.stopPropagation();
+
+},{passive:true});
+
+rabtaFilterOverlay.addEventListener("touchcancel", function(event){
+
+  window.rabtaFilterOverlayTouchActive = false;
+
+  event.stopPropagation();
 
 },{passive:true});
 
@@ -49961,8 +50057,7 @@ window.rabtaSaveCameraFilters = async function(filterNames){
   return true;
 };
 
-
-// ❤️ Rabta Camera — Load Saved Filters
+// ❤️ Rabta — Firebase Default + Personal Camera Filters
 
 window.rabtaLoadCameraFilters = async function(){
 
@@ -49972,20 +50067,39 @@ window.rabtaLoadCameraFilters = async function(){
     return [];
   }
 
-  const snapshot = await getDoc(
-    doc(window.rabtaDB, "users", user.uid)
+  const userRef = doc(
+    window.rabtaDB,
+    "users",
+    user.uid
   );
 
-  if(!snapshot.exists()){
-    return [];
+  const snapshot = await getDoc(userRef);
+
+  // ❤️ New User Default Filters
+  const defaultFilters = [
+    "Oslo",
+    "Golden",
+    "Lark",
+    "Reyes",
+    "Juno",
+    "Moon",
+    "Valencia",
+    "Clarendon"
+  ];
+
+  // ❤️ First Login: Defaults Firebase mein save karo
+  if(!snapshot.exists() ||
+     !Array.isArray(snapshot.data().savedCameraFilters)){
+
+    await setDoc(userRef,{
+      savedCameraFilters: defaultFilters
+    },{merge:true});
+
+    return defaultFilters;
   }
 
-  const data = snapshot.data();
-
-  return Array.isArray(data.savedCameraFilters)
-    ? data.savedCameraFilters
-    : [];
-
+  // ❤️ Existing User: Uski apni saved list
+  return snapshot.data().savedCameraFilters;
 };
 
 console.log("❤️ Rabta Camera Firebase Filters Ready");
