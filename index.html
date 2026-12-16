@@ -349,15 +349,28 @@ window.rabtaOpenHeaderCreateMenu = function(){
     if(e.target === menu) menu.remove();
   };
 
-  menu.querySelector("#rabtaHeaderAddStory").onclick = function(){
-    menu.remove();
-    if(typeof window.rabtaAddStory === "function"){
-      window.rabtaAddStory();
-    }else{
-      alert("Story create function nahi mili.");
-    }
-  };
+ menu.querySelector("#rabtaHeaderAddStory").onclick = function(){
 
+  menu.remove();
+
+  // ❤️ Add Story — Purane Camera Modes Reset
+  window.rabtaCreateMode = null;
+  window.rabtaCameraReturnMode = null;
+  window.rabtaCameraChatName = null;
+
+  // ❤️ Purane Gallery / Media Flags Reset
+  window.rabtaOpenGalleryDirect = false;
+  window.rabtaStoryFileFromCamera = null;
+  window.rabtaStoryFileFromShare = null;
+
+  if(typeof window.rabtaAddStory === "function"){
+    window.rabtaAddStory();
+  }else{
+    alert("Story create function nahi mili.");
+  }
+
+};
+  
   menu.querySelector("#rabtaHeaderAddMoment").onclick = function(){
     menu.remove();
     window.rabtaCreateMode = "post";
