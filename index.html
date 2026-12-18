@@ -20106,6 +20106,47 @@ let musicAudioElement = null;
 let musicTrimTimer = null;
   let musicCountdownTimer = null;
 
+  // ❤️ Rabta: Use Music se aaya hua audio Story Editor mein load karo
+const pendingAudio = window.rabtaPendingReelAudio;
+
+if(pendingAudio && pendingAudio.musicUrl){
+
+  musicURL = pendingAudio.musicUrl;
+
+  try{
+
+    const audioResponse = await fetch(pendingAudio.musicUrl);
+
+    if(!audioResponse.ok){
+      throw new Error("Music download failed");
+    }
+
+    const audioBlob = await audioResponse.blob();
+
+    const audioType = audioBlob.type || "audio/mpeg";
+
+    const audioName =
+      (pendingAudio.musicName || "Rabta Music")
+      .replace(/\.[^/.]+$/, "") + ".mp3";
+
+    musicFile = new File(
+      [audioBlob],
+      audioName,
+      {type:audioType}
+    );
+
+    console.log("Rabta selected music loaded ❤️");
+
+  }catch(error){
+
+    console.log("Rabta music load error:",error);
+
+    alert("Bhai, music load nahi ho paya. Network check karke dobara try karo.");
+
+    musicURL = "";
+  }
+}
+  
   // ❤️ Rabta Instagram Style Music Page
 let rabtaMusicPageOpen = false;
   
@@ -45550,6 +45591,68 @@ if(currentUser && item.ownerUid === currentUser.uid){
 
 actions.appendChild(moreMenu);
 
+  
+// ❤️ Rabta Snapchat Style Music Badge — More Button ke Niche
+if(item.musicUrl){
+
+  const musicBadge = document.createElement("button");
+
+  musicBadge.type = "button";
+
+  musicBadge.style.cssText = `
+    width:48px;
+    height:48px;
+    padding:0;
+    margin-top:-8px;
+    border:2px solid white;
+    border-radius:12px;
+    overflow:hidden;
+    background:linear-gradient(135deg,#ff1744,#8e24aa);
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    cursor:pointer;
+    box-shadow:0 2px 8px #0008;
+  `;
+
+  if(item.musicCoverUrl){
+
+    const cover = document.createElement("img");
+
+    cover.src = item.musicCoverUrl;
+
+    cover.style.cssText = `
+      width:100%;
+      height:100%;
+      object-fit:cover;
+    `;
+
+    musicBadge.appendChild(cover);
+
+  }else{
+
+    musicBadge.innerHTML = `
+      <span style="font-size:27px;color:white;">♫</span>
+    `;
+
+  }
+
+  musicBadge.onclick = function(event){
+
+    event.preventDefault();
+    event.stopPropagation();
+
+    if(musicNameButton){
+      musicNameButton.click();
+    }
+
+  };
+
+  actions.appendChild(musicBadge);
+
+}
+
+  
 moreBox.onclick = function(event){
 
   event.stopPropagation();
@@ -46229,43 +46332,50 @@ border-radius:14px;
 
   </div>
 
-  <!-- ❤️ Music Categories -->
+<!-- ❤️ Rabta Fixed Music Categories -->
+<div id="rabtaMusicCategories" style="
+  display:grid;
+  grid-template-columns:repeat(3,minmax(0,1fr));
+  gap:7px;
+  width:100%;
+  padding:8px 0;
+  box-sizing:border-box;
+  overflow:visible;
+">
 
-  <div id="rabtaMusicCategories" style="
-    display:flex;
-    gap:8px;
-    overflow-x:auto;
-    padding:12px 0;
-    white-space:nowrap;
-  ">
+  <button type="button" data-category="popular"
+    style="padding:8px 3px;border:0;border-radius:10px;background:#ff4081;color:white;font-size:11px;white-space:nowrap;">
+    🔥 Popular
+  </button>
 
-    <button type="button" data-category="popular"
-      style="padding:9px 14px;border:0;border-radius:20px;background:#ff4081;color:white;">
-      🔥 Popular
-    </button>
+  <button type="button" data-category="bollywood"
+    style="padding:8px 3px;border:0;border-radius:10px;background:#442333;color:white;font-size:11px;white-space:nowrap;">
+    🎬 Bollywood
+  </button>
 
-    <button type="button" data-category="bollywood"
-      style="padding:9px 14px;border:0;border-radius:20px;background:#301522;color:white;">
-      🎬 Bollywood
-    </button>
+  <button type="button" data-category="punjabi"
+    style="padding:8px 3px;border:0;border-radius:10px;background:#442333;color:white;font-size:11px;white-space:nowrap;">
+    🎵 Punjabi
+  </button>
 
-    <button type="button" data-category="punjabi"
-      style="padding:9px 14px;border:0;border-radius:20px;background:#301522;color:white;">
-      🎵 Punjabi
-    </button>
+  <button type="button" data-category="haryanvi"
+    style="padding:8px 3px;border:0;border-radius:10px;background:#442333;color:white;font-size:11px;white-space:nowrap;">
+    🎧 Haryanvi
+  </button>
 
-    <button type="button" data-category="haryanvi"
-      style="padding:9px 14px;border:0;border-radius:20px;background:#301522;color:white;">
-      🎧 Haryanvi
-    </button>
+  <button type="button" data-category="bhojpuri"
+    style="padding:8px 3px;border:0;border-radius:10px;background:#442333;color:white;font-size:11px;white-space:nowrap;">
+    🎶 Bhojpuri
+  </button>
 
-    <button type="button" data-category="bhojpuri"
-      style="padding:9px 14px;border:0;border-radius:20px;background:#301522;color:white;">
-      🎶 Bhojpuri
-    </button>
+  <button type="button" data-category="saved"
+    style="padding:8px 3px;border:1px solid #ff80ab;border-radius:10px;background:#702044;color:white;font-size:11px;white-space:nowrap;">
+    ❤️ Saved
+  </button>
 
-  </div>
+</div>
 
+  
   <!-- ❤️ Song Results -->
 
   <div
