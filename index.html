@@ -58751,8 +58751,6 @@ const rabtaBottomNav = document.querySelector(".rabta-bottom-nav");
 if(rabtaHeader) rabtaHeader.style.display = "none";
 if(rabtaBottomNav) rabtaBottomNav.classList.add("rabta-hidden");
 
-  // ❤️ TEMP Welcome Screen Preview Test
-window.rabtaShowWelcome();
   
   app.innerHTML = `
 
@@ -58934,6 +58932,38 @@ window.rabtaShowWelcome();
   `;
 
 };
+
+  // ❤️ Temporary Welcome Screen Test Button
+window.rabtaTestWelcome = function(){
+  window.rabtaShowWelcome();
+};
+
+  // ❤️ Temporary Welcome Preview Button
+setTimeout(function(){
+
+  const testBtn = document.createElement("button");
+
+  testBtn.innerText = "Test Welcome Screen";
+
+  testBtn.style.cssText = `
+    position:fixed;
+    top:10px;
+    right:10px;
+    z-index:999999;
+    padding:10px;
+    background:#ff1744;
+    color:white;
+    border:0;
+    border-radius:10px;
+  `;
+
+  testBtn.onclick = function(){
+    window.rabtaTestWelcome();
+  };
+
+  document.body.appendChild(testBtn);
+
+}, 2000);
   
 // ❤️ Login state check
 onAuthStateChanged(window.rabtaAuth, async function(user){
