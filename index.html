@@ -1,6 +1,18 @@
 <!DOCTYPE html>
 <html>
 <head>
+
+  <style>
+@keyframes rabtaMusicDiscRotate {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+  </style>
+  
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, interactive-widget=resizes-content">
   <!-- ❤️ Rabta App Branding -->
@@ -20146,7 +20158,7 @@ if(pendingAudio && pendingAudio.musicUrl){
     musicURL = "";
   }
 }
-  
+
   // ❤️ Rabta Instagram Style Music Page
 let rabtaMusicPageOpen = false;
   
@@ -20251,16 +20263,22 @@ z-index:99999;
 ">
 
 <div style="
-flex:0 0 auto;
+position:absolute;
+top:0;
+left:0;
+right:0;
+width:100%;
 height:48px;
 display:flex;
 align-items:center;
 justify-content:center;
-position:relative;
-background:#24101c;
-border-bottom:1px solid rgba(255,128,171,0.15);
+background:transparent;
+border:0;
 box-sizing:border-box;
+z-index:500;
+pointer-events:none;
 ">
+
 <h3 style="
 margin:0;
 font-size:16px;
@@ -20273,410 +20291,687 @@ Create Story
 
 
 
-
-
 ${musicURL ? `
-<div id="rabtaMusicTrimControls" style="
-position:absolute;
-left:8px;
-right:8px;
-bottom:8px;
-z-index:500;
-max-height:65%;
-overflow-y:auto;
-padding:12px;
-background:rgba(36,16,28,0.97);
-border:1px solid #ff4081;
-border-radius:16px;
-box-sizing:border-box;
-">
 
-<p style="
-font-size:14px;
-font-weight:bold;
-color:#ff80ab;
-margin:0 0 8px;
+<!-- ❤️ RABTA INSTAGRAM MUSIC TRIM EDITOR -->
+
+<div id="rabtaMusicTrimControls" style="
+position:fixed;
+inset:0;
+width:100%;
+height:100dvh;
+display:flex;
+flex-direction:column;
+box-sizing:border-box;
+background:transparent;
+color:white;
+z-index:9999999;
+padding:12px 16px calc(20px + env(safe-area-inset-bottom));
+pointer-events:none;
+overflow:hidden;
 ">
-🎵 Selected Music: ${musicFile ? musicFile.name : "Selected Song"}
-</p>
 
 <audio
 id="rabtaStoryMusicPlayer"
 src="${musicURL}"
-preload="auto"
-style="display:none;">
+preload="auto">
 </audio>
 
-<!-- ❤️ Rabta VIP Tap Music Duration -->
 
-<div id="rabtaMusicDurationPicker" style="
-  margin:12px 0 18px;
-  padding:15px;
-  background:linear-gradient(145deg,#301827,#21131d);
-  border:1px solid rgba(255,128,171,0.3);
-  border-radius:16px;
-  color:white;
-  display:flex;
-  align-items:center;
-  justify-content:space-between;
-  gap:12px;
-  box-sizing:border-box;
-">
-
-  <div style="min-width:0;">
-    <div style="
-      font-size:13px;
-      font-weight:bold;
-      color:#ffd1e1;
-    ">⏱️ Music duration</div>
-
-    <div style="
-      margin-top:4px;
-      font-size:11px;
-      color:#cda8b8;
-    ">Tap to increase seconds</div>
-  </div>
-
-  <button
-    id="rabtaMusicDurationValue"
-    type="button"
-    aria-label="Change music duration"
-    style="
-      flex-shrink:0;
-      min-width:86px;
-      padding:12px 15px;
-      border:1px solid #ff80ab;
-      border-radius:24px;
-      background:linear-gradient(135deg,#ff1744,#ff4081);
-      color:white;
-      font-size:16px;
-      font-weight:bold;
-      cursor:pointer;
-    "
-  >15 sec</button>
-
-</div>
-
-
-<!-- ❤️ Rabta Instagram Style Music Waveform -->
-
-<div id="rabtaMusicWaveformEditor" style="
-  margin:16px 0;
-  padding:12px;
-  background:#301827;
-  border-radius:14px;
-  color:white;
-">
-
-  <p style="
-    text-align:center;
-    font-size:14px;
-    font-weight:bold;
-    color:#ff80ab;
-    margin:0 0 12px;
-  ">🎵 Gaane ka hissa chuno</p>
-
-  <div style="display:flex;align-items:center;gap:10px;">
-
-    <button
-      id="rabtaTrimPlayPause"
-      type="button"
-      aria-label="Play or pause music"
-      style="
-        flex:0 0 42px;
-        width:42px;
-        height:42px;
-        border:0;
-        border-radius:50%;
-        background:#ff4081;
-        color:white;
-        font-size:18px;
-      ">▶</button>
-
-    <div id="rabtaMusicWaveform" style="
-  position:relative;
-  flex:1;
-  height:88px;
-  overflow:hidden;
-  border-radius:12px;
-  background:#24151f;
-  border:1px solid rgba(255,255,255,0.12);
-  box-shadow:inset 0 0 12px rgba(0,0,0,0.20);
-  touch-action:pan-y;
-  user-select:none;
-">
-
-      <div
-        id="rabtaWaveformBars"
-        style="
-          position:absolute;
-inset:0;
-display:flex;
-align-items:center;
-justify-content:space-around;
-gap:2px;
-padding:7px;
-box-sizing:border-box;
-pointer-events:none;
-opacity:0.9;
-        "></div>
-
-      <div
-        id="rabtaWaveformSelection"
-        style="
-          position:absolute;
-top:3px;
-bottom:3px;
-left:0;
-width:25%;
-min-width:20px;
-border:2px solid #ff4081;
-border-radius:9px;
-background:rgba(255,64,129,0.16);
-box-shadow:0 0 10px rgba(255,64,129,0.22);
-box-sizing:border-box;
-cursor:grab;
-touch-action:none;
-        ">
-
-        <div style="
-          position:absolute;
-          left:0;
-          top:0;
-          bottom:0;
-          width:4px;
-          background:#ff80ab;
-          border-radius:5px;
-        "></div>
-
-        <div style="
-          position:absolute;
-          right:0;
-          top:0;
-          bottom:0;
-          width:4px;
-          background:#ff80ab;
-          border-radius:5px;
-        "></div>
-
-      </div>
-    </div>
-  </div>
-
-  <div style="
-    display:flex;
-justify-content:space-between;
-align-items:center;
-gap:8px;
-margin-top:12px;
-font-size:12px;
-font-weight:600;
-color:#ffd1e1;
-font-variant-numeric:tabular-nums;
-  ">
-    <span id="rabtaMusicStartLabel">Start: 0 seconds</span>
-    <span id="rabtaTimelineDuration">Clip: 15s</span>
-  </div>
-
-  <p style="
-    font-size:11px;
-    color:#ffd1e1;
-    text-align:center;
-    margin:10px 0 0;
-  ">👆 Box ko left-right kheenchkar gaane ka hissa chuno</p>
-
-  <input
-    type="range"
-    id="rabtaMusicStartSlider"
-    min="0"
-    max="60"
-    value="0"
-    step="0.1"
-    style="display:none;">
-
-  <input
-    type="range"
-    id="rabtaMusicEndSlider"
-    min="1"
-    max="60"
-    value="15"
-    step="0.1"
-    style="display:none;">
-
-  <span id="rabtaMusicEndLabel" style="display:none;"></span>
-
-</div>
-
-<p id="rabtaMusicDurationLabel" style="
-text-align:center;
-font-size:13px;
-color:#ffd1e1;
-margin:12px 0;
-">
-❤️ Selected Clip: ${Number(window.rabtaSelectedClipSeconds || 15)} seconds
-</p>
+<!-- ❤️ TOP HEADER -->
 
 <div style="
-display:flex;
-gap:10px;
-margin-top:12px;
+height:50px;
+width:100%;
+display:grid;
+grid-template-columns:42px 1fr 42px;
+align-items:center;
+flex-shrink:0;
+pointer-events:auto;
 ">
 
 <button
-id="rabtaClipBackButton"
+id="rabtaMusicCloseButton"
 type="button"
+onclick="window.rabtaReopenMusicPanel && window.rabtaReopenMusicPanel()"
 style="
-flex:1;
-padding:12px 8px;
-border:1px solid #ff80ab;
-border-radius:22px;
-background:#442333;
+width:45px;
+height:45px;
+border:0;
+background:transparent;
 color:white;
-font-weight:bold;
+font-size:32px;
+font-weight:300;
+padding:0;
 ">
-← Back
+×
 </button>
+
+
+<div style="
+display:flex;
+align-items:center;
+justify-content:center;
+">
+
+<img
+id="rabtaSnapMusicCover"
+src=""
+onclick="window.rabtaReopenMusicPanel && window.rabtaReopenMusicPanel()"
+style="
+width:40px;
+height:40px;
+border-radius:5px;
+object-fit:cover;
+background:transparent;
+cursor:pointer;
+pointer-events:auto;
+">
+
+</div>
+
 
 <button
 id="rabtaClipDoneButton"
 type="button"
 style="
-flex:1;
-padding:12px 8px;
+width:40px;
+height:40px;
 border:0;
-border-radius:22px;
-background:#ff4081;
+background:transparent;
 color:white;
-font-weight:bold;
+font-size:27px;
+padding:0;
 ">
-✅ Done
+✓
+</button>
+
+</div>
+
+
+<!-- ❤️ HIDDEN MUSIC DETAILS -->
+
+<div id="rabtaSnapMusicPreview" style="display:none;">
+<span id="rabtaSnapMusicTitle">Music</span>
+<span id="rabtaSnapMusicArtist">Artist</span>
+</div>
+
+
+<!-- ❤️ FLEXIBLE PREVIEW SPACE -->
+
+<div style="
+flex:1;
+min-height:0;
+width:100%;
+pointer-events:none;
+">
+</div>
+
+
+<!-- ❤️ INSTAGRAM BOTTOM MUSIC EDITOR -->
+
+<div style="
+width:100%;
+flex-shrink:0;
+display:flex;
+flex-direction:column;
+box-sizing:border-box;
+pointer-events:auto;
+padding:0 2px 12px;
+">
+
+
+<!-- ❤️ MUSIC TITLE CENTER -->
+
+<div
+id="rabtaMusicDefaultTitle"
+style="
+position:fixed;
+top:50%;
+left:50%;
+transform:translate(-50%,-50%);
+width:90%;
+text-align:center;
+color:white;
+font-size:34px;
+font-weight:700;
+line-height:1.3;
+text-shadow:0 2px 8px rgba(0,0,0,0.7);
+pointer-events:none;
+z-index:10;
+">
+Music
+</div>
+
+
+  <!-- ❤️ RABTA MUSIC BADGE STYLE SELECTOR -->
+
+<div id="rabtaMusicBadgeStyleSelector" style="
+width:100%;
+display:flex;
+align-items:center;
+justify-content:center;
+gap:24px;
+padding:12px 5px;
+box-sizing:border-box;
+flex-shrink:0;
+">
+
+  <!-- NONE -->
+  <button type="button"
+  data-rabta-badge-style="none"
+  style="
+  border:0;
+background:transparent;
+color:white;
+display:flex;
+flex-direction:column;
+align-items:center;
+gap:6px;
+padding:0;
+">
+    <span style="font-size:25px;">⊘</span>
+    <span style="font-size:11px;">None</span>
+  </button>
+
+  <!-- SMALL CARD -->
+  <button type="button"
+  data-rabta-badge-style="small"
+  style="
+  border:0;
+background:transparent;
+color:white;
+display:flex;
+flex-direction:column;
+align-items:center;
+gap:6px;
+padding:0;
+">
+    <span style="
+    width:34px;
+    height:24px;
+    border:1.5px solid white;
+    border-radius:5px;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    font-size:13px;
+    ">♫</span>
+    <span style="font-size:11px;">Small</span>
+  </button>
+
+  <!-- BIG CARD -->
+  <button type="button"
+  data-rabta-badge-style="big"
+  style="
+  border:0;
+background:transparent;
+color:white;
+display:flex;
+flex-direction:column;
+align-items:center;
+gap:6px;
+padding:0;
+">
+    <span style="
+    width:42px;
+    height:29px;
+    border:1.5px solid white;
+    border-radius:5px;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    font-size:16px;
+    ">♫</span>
+    <span style="font-size:11px;">Big Card</span>
+  </button>
+
+  <!-- ROTATING DISC -->
+  <button type="button"
+  data-rabta-badge-style="disc"
+  style="
+  border:0;
+background:transparent;
+color:white;
+display:flex;
+flex-direction:column;
+align-items:center;
+gap:6px;
+padding:0;
+">
+    <span style="
+    width:29px;
+    height:29px;
+    border:1.5px solid white;
+    border-radius:50%;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    font-size:15px;
+    ">◉</span>
+    <span style="font-size:11px;">Disc</span>
+  </button>
+
+</div>
+
+<!-- ❤️ WAVEFORM EDITOR -->
+
+<div id="rabtaMusicWaveformEditor" style="
+position:relative;
+width:100%;
+height:76px;
+flex-shrink:0;
+">
+
+<div id="rabtaMusicWaveform" style="
+position:relative;
+width:100%;
+height:76px;
+overflow:hidden;
+background:transparent;
+touch-action:none;
+">
+
+<div id="rabtaWaveformBars" style="
+position:absolute;
+left:0;
+top:0;
+height:100%;
+width:max-content;
+min-width:100%;
+display:flex;
+align-items:center;
+gap:3px;
+background:transparent;
+will-change:transform;
+">
+</div>
+
+
+<!-- ❤️ SELECTED MUSIC AREA -->
+
+<div id="rabtaWaveformSelection" style="
+position:absolute;
+left:16%;
+top:0;
+width:68%;
+height:100%;
+box-sizing:border-box;
+border-top:2px solid white;
+border-bottom:2px solid white;
+background:transparent;
+pointer-events:none;
+z-index:5;
+">
+
+<div id="rabtaWaveformPinkProgress" style="
+position:absolute;
+left:0;
+top:0;
+width:0%;
+height:100%;
+background:rgba(255,23,68,0.30);
+border-right:2px solid #ff1744;
+pointer-events:none;
+">
+</div>
+
+<div style="
+position:absolute;
+left:-5px;
+top:50%;
+transform:translateY(-50%);
+width:11px;
+height:11px;
+border-radius:50%;
+background:white;
+">
+</div>
+
+<div style="
+position:absolute;
+right:-5px;
+top:50%;
+transform:translateY(-50%);
+width:11px;
+height:11px;
+border-radius:50%;
+background:white;
+">
+</div>
+
+</div>
+
+</div>
+
+</div>
+
+
+<!-- ❤️ DURATION AND PLAY CONTROLS -->
+
+<div style="
+width:100%;
+height:44px;
+margin-top:24px;
+display:flex;
+align-items:center;
+justify-content:space-between;
+flex-shrink:0;
+">
+
+<button
+id="rabtaMusicDurationValue"
+type="button"
+style="
+width:39px;
+height:39px;
+min-width:39px;
+border:1.5px solid white;
+border-radius:50%;
+background:transparent;
+color:white;
+font-size:14px;
+font-weight:600;
+padding:0;
+">
+15
+</button>
+
+
+<button
+id="rabtaTrimPlayPause"
+type="button"
+style="
+width:44px;
+height:44px;
+min-width:44px;
+border:1.5px solid rgba(255,255,255,0.8);
+border-radius:50%;
+background:transparent;
+color:white;
+font-size:21px;
+display:flex;
+align-items:center;
+justify-content:center;
+padding:0;
+">
+▶
 </button>
 
 </div>
 
 </div>
+
+
+<!-- ❤️ HIDDEN COMPATIBILITY ELEMENTS -->
+
+<span id="rabtaMusicStartLabel" style="display:none;">0:00</span>
+
+<span id="rabtaMusicEndLabel" style="display:none;">0:15</span>
+
+<span id="rabtaTimelineDuration" style="display:none;">0:15</span>
+
+<p id="rabtaMusicDurationLabel" style="display:none;"></p>
+
+<input
+id="rabtaMusicStartSlider"
+type="range"
+min="0"
+max="100"
+value="0"
+style="display:none;"
+>
+
+<input
+id="rabtaMusicEndSlider"
+type="range"
+min="0"
+max="100"
+value="15"
+style="display:none;"
+>
+
+</div>
+
 ` : ""}
 
 <div id="rabtaStoryStickerStage" style="
 position:relative;
-flex:1;
-min-height:0;
-width:100%;
+position:absolute;
+top:0;
+left:0;
+right:0;
+bottom:82px;
+width:auto;
 height:auto;
+flex:none;
+min-height:0;
 display:flex;
 align-items:center;
 justify-content:center;
 background:#000;
 border-radius:0;
 overflow:hidden;
-position:relative;
 isolation:isolate;
 touch-action:none;
 ">
 
-<!-- ❤️ Rabta Instagram Style GIF Button -->
+ <!-- ❤️ Rabta GIF Button -->
 <button
 id="rabtaOpenGifSearch"
 type="button"
 style="
 position:absolute;
-top:12px;
-right:12px;
+top:44px;
+right:14px;
 z-index:100;
-width:52px;
-height:52px;
+width:38px;
+height:38px;
 padding:0;
 display:flex;
 align-items:center;
 justify-content:center;
-border:1px solid rgba(255,255,255,0.35);
+border:0;
 border-radius:50%;
-background:rgba(35,15,28,0.85);
+background:rgba(0,0,0,0.18);
+backdrop-filter:blur(5px);
+-webkit-backdrop-filter:blur(5px);
 color:white;
-font-size:16px;
-font-weight:bold;
-box-shadow:0 2px 8px rgba(0,0,0,0.3);
 ">
-GIF
+<svg viewBox="0 0 24 24"
+width="25" height="25"
+fill="none"
+stroke="currentColor"
+stroke-width="1.7"
+stroke-linecap="round"
+stroke-linejoin="round">
+<rect x="2.5" y="5" width="19" height="14" rx="3"/>
+<path d="M8 10H6.5a2 2 0 1 0 0 4H8v-2H6.8"/>
+<path d="M11 10v4"/>
+<path d="M14 14v-4h4"/>
+<path d="M14 12h3"/>
+</svg>
 </button>
 
-<!-- ❤️ Rabta Instagram Style Filters Button -->
+<!-- ❤️ Rabta Filters Button -->
 <button
 id="rabtaOpenFilters"
 type="button"
 style="
 position:absolute;
-top:72px;
-right:12px;
+top:98px;
+right:14px;
 z-index:100;
-width:52px;
-height:52px;
+width:38px;
+height:38px;
 padding:0;
 display:flex;
 align-items:center;
 justify-content:center;
-border:1px solid rgba(255,255,255,0.35);
+border:0;
 border-radius:50%;
-background:rgba(35,15,28,0.88);
+background:rgba(0,0,0,0.18);
+backdrop-filter:blur(5px);
+-webkit-backdrop-filter:blur(5px);
 color:white;
-font-size:20px;
-font-weight:bold;
-box-shadow:0 2px 8px rgba(0,0,0,0.3);
 ">
-✨ 
+<svg viewBox="0 0 24 24" width="23" height="23"
+fill="none" stroke="currentColor"
+stroke-width="1.7" stroke-linecap="round">
+<path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8L12 3z"/>
+<path d="M19 15l1 2.5 2.5 1-2.5 1L19 22l-1-2.5-2.5-1 2.5-1L19 15z"/>
+</svg>
 </button>
 
-<!-- ❤️ Rabta Add Music Button — Filters ke Neeche -->
+<!-- ❤️ Rabta Music Button -->
 <button
 id="rabtaOpenOnlineMusic"
 type="button"
 style="
 position:absolute;
-top:132px;
-right:12px;
+top:152px;
+right:14px;
 z-index:100;
-width:52px;
-height:52px;
+width:38px;
+height:38px;
 padding:0;
 display:flex;
 align-items:center;
 justify-content:center;
-border:1px solid rgba(255,255,255,0.35);
+border:0;
 border-radius:50%;
-background:rgba(35,15,28,0.85);
+background:rgba(0,0,0,0.18);
+backdrop-filter:blur(5px);
+-webkit-backdrop-filter:blur(5px);
 color:white;
-font-size:20px;
-font-weight:bold;
-box-shadow:0 2px 8px rgba(0,0,0,0.3);
 ">
-🎵 
+<svg viewBox="0 0 24 24" width="23" height="23"
+fill="none" stroke="currentColor"
+stroke-width="1.8" stroke-linecap="round"
+stroke-linejoin="round">
+<path d="M9 18V5l12-2v13"/>
+<circle cx="6" cy="18" r="3"/>
+<circle cx="18" cy="16" r="3"/>
+</svg>
 </button>
 
-<!-- ❤️ Rabta TEST Button — Text Editor -->
+<!-- ❤️ Rabta Text Editor Button -->
 <button
 id="rabtaOpenStoryTest"
 type="button"
 style="
 position:absolute;
-top:192px;
-right:12px;
+top:206px;
+right:14px;
 z-index:100;
-width:52px;
-height:52px;
+width:38px;
+height:38px;
 padding:0;
 display:flex;
 align-items:center;
 justify-content:center;
-border:1px solid rgba(255,255,255,0.35);
+border:0;
 border-radius:50%;
-background:rgba(35,15,28,0.85);
+background:rgba(0,0,0,0.18);
+backdrop-filter:blur(5px);
+-webkit-backdrop-filter:blur(5px);
 color:white;
-font-size:20px;
-font-weight:bold;
-box-shadow:0 2px 8px rgba(0,0,0,0.3);
 ">
-Aa
+<svg viewBox="0 0 24 24"
+width="25" height="25"
+fill="none"
+stroke="currentColor"
+stroke-width="1.8"
+stroke-linecap="round"
+stroke-linejoin="round">
+<path d="M14 5H5a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V9"/>
+<path d="M8 15l7-7 3 3-7 7-4 1z"/>
+<path d="M14 9l3 3"/>
+</svg>
 </button>
+
+<!-- ❤️ Rabta Animated White Circle + Icon -->
+
+<style>
+
+@keyframes rabtaWhiteRing {
+  from {
+    transform:rotate(0deg);
+  }
+  to {
+    transform:rotate(360deg);
+  }
+}
+
+@keyframes rabtaCenterIcon {
+  0%, 12% {
+    opacity:1;
+    transform:scale(1);
+  }
+
+  25%, 65% {
+    opacity:0;
+    transform:scale(0.4);
+  }
+
+  80%, 100% {
+    opacity:1;
+    transform:scale(1);
+  }
+}
+
+/* Circular Ring */
+#rabtaOpenGifSearch::before,
+#rabtaOpenFilters::before,
+#rabtaOpenOnlineMusic::before,
+#rabtaOpenStoryTest::before {
+
+  content:"";
+  position:absolute;
+  inset:1px;
+  border-radius:50%;
+
+  border:1.5px solid rgba(255,255,255,0.22);
+  border-top-color:white;
+  border-right-color:white;
+
+  animation:rabtaWhiteRing 1.2s linear infinite;
+
+  pointer-events:none;
+}
+
+/* Center Icons */
+#rabtaOpenGifSearch svg,
+#rabtaOpenFilters svg,
+#rabtaOpenOnlineMusic svg,
+#rabtaOpenStoryTest svg {
+
+  animation:rabtaCenterIcon 1.2s ease-in-out infinite;
+
+  transform-origin:center;
+  transform-box:fill-box;
+
+}
+
+  /* ❤️ Rabta Story Buttons Position Fix */
+
+#rabtaOpenGifSearch {
+  top:70px !important;
+}
+
+#rabtaOpenFilters {
+  top:124px !important;
+}
+
+#rabtaOpenOnlineMusic {
+  top:178px !important;
+}
+
+#rabtaOpenStoryTest {
+  top:232px !important;
+}
+
+</style>
 
 ${isVideo ? `
 <video
@@ -20706,9 +21001,14 @@ Tumhara browser video support nahi karta.
 id="rabtaStoryPreviewMedia"
 src="${previewURL}"
 style="
+display:block;
 width:100%;
 height:100%;
+max-width:100%;
+max-height:100%;
 object-fit:contain;
+object-position:center center;
+background:#000;
 filter:${filterValue};
 ">
 `}
@@ -20727,6 +21027,98 @@ pointer-events:none;
 overflow:hidden;
 ">
 </div>
+
+
+      <!-- ❤️ RABTA MUSIC BADGE LAYER -->
+<div
+id="rabtaStoryMusicBadgeLayer"
+style="
+position:absolute;
+inset:0;
+width:100%;
+height:100%;
+z-index:180;
+pointer-events:none;
+overflow:hidden;
+">
+
+<!-- ❤️ RABTA MUSIC BADGE CARD -->
+
+<div
+id="rabtaStoryMusicBadge"
+style="
+display:none;
+position:fixed;
+left:50%;
+top:50%;
+transform:translate(-50%,-50%);
+min-width:190px;
+max-width:260px;
+padding:10px 14px;
+border-radius:14px;
+background:rgba(25,15,22,0.88);
+color:white;
+align-items:center;
+gap:10px;
+box-sizing:border-box;
+pointer-events:auto;
+touch-action:none;
+cursor:pointer;
+-webkit-tap-highlight-color:transparent;
+">
+
+  <!-- ❤️ MUSIC COVER -->
+  <img
+  id="rabtaMusicBadgeCover"
+  src=""
+  style="
+  width:48px;
+  height:48px;
+  flex-shrink:0;
+  border-radius:8px;
+  object-fit:cover;
+  display:block;
+  ">
+
+  <!-- ❤️ MUSIC DETAILS -->
+  <div style="
+  min-width:0;
+  flex:1;
+  display:flex;
+  flex-direction:column;
+  gap:4px;
+  ">
+
+    <div
+    id="rabtaMusicBadgeTitle"
+    style="
+    font-size:14px;
+    font-weight:700;
+    white-space:nowrap;
+    overflow:hidden;
+    text-overflow:ellipsis;
+    ">
+    Music
+    </div>
+
+    <div
+    id="rabtaMusicBadgeArtist"
+    style="
+    font-size:12px;
+    opacity:0.8;
+    white-space:nowrap;
+    overflow:hidden;
+    text-overflow:ellipsis;
+    ">
+    Artist
+    </div>
+
+  </div>
+
+</div>
+
+  </div>
+<!-- ❤️ MUSIC BADGE LAYER END -->
 
 <!-- ❤️ Rabta Instagram Style Filter Panel -->
 <div
@@ -20794,38 +21186,47 @@ scrollbar-width:none;
 
 </div>
 
-<!-- ❤️ Rabta Stylish Instagram Sticker Delete Area -->
+  <!-- ❤️ Rabta Universal Delete Zone -->
 <div
 id="rabtaStickerDeleteZone"
 style="
 display:none;
-position:absolute;
+position:fixed;
 left:50%;
-bottom:24px;
+bottom:110px;
 transform:translateX(-50%);
-width:66px;
-height:66px;
-border-radius:22px;
-border:1.5px solid rgba(255,255,255,0.85);
-background:linear-gradient(145deg,rgb(0,0,0),#e90045);
-color:white;
-z-index:250;
+width:65px;
+height:65px;
+z-index:10000000000000;
+flex-direction:column;
 align-items:center;
 justify-content:center;
-flex-direction:column;
-gap:2px;
-box-shadow:
-0 6px 20px rgba(255,23,68,0.35),
-inset 0 1px 1px rgba(255,255,255,0.25);
+gap:3px;
+border:0;
+background:transparent;
+border-radius:50%;
+color:white;
 pointer-events:none;
 box-sizing:border-box;
 ">
 
-<span style="
-font-size:25px;
-line-height:29px;
-filter:drop-shadow(0 2px 2px rgba(0,0,0,0.18));
-">🗑️</span>
+<svg
+width="30"
+height="30"
+viewBox="0 0 24 24"
+fill="none"
+stroke="white"
+stroke-width="1.8"
+stroke-linecap="round"
+stroke-linejoin="round">
+
+<path d="M3 6h18"/>
+<path d="M8 6V4h8v2"/>
+<path d="M19 6l-1 14H6L5 6"/>
+<path d="M10 11v5"/>
+<path d="M14 11v5"/>
+
+</svg>
 
 <span style="
 font-size:9px;
@@ -21349,7 +21750,7 @@ margin-left:0;
 margin-right:0;
 margin-bottom:0;
 flex-shrink:0;
-background:#24101c;
+background:#ffe4ec;
 box-sizing:border-box;
 position:fixed;
 left:0;
@@ -21389,35 +21790,66 @@ display:flex;
 align-items:center;
 justify-content:center;
 border-radius:50%;
-background:#168b45;
-font-size:19px;
-">★</span>
+background:transparent;
+">
+
+<svg
+id="rabtaCloseFriendsIcon"
+viewBox="0 0 24 24"
+width="25"
+height="25"
+fill="none"
+stroke="#ff4081"
+stroke-width="1.8"
+stroke-linecap="round"
+stroke-linejoin="round">
+
+<path d="M16 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/>
+<circle cx="10" cy="7" r="4"/>
+<path d="M20 21v-2a4 4 0 0 0-3-3.87"/>
+<path d="M16 3.13a4 4 0 0 1 0 7.75"/>
+
+</svg>
+</span>
 
 Close Friends
 </button>
 
-<button
-id="rabtaStorySettingsButton"
-type="button"
-onclick="rabtaStorySettings()"
-style="
-flex:0 0 48px;
-width:48px;
-height:45px;
-order:3;
-display:flex;
-align-items:center;
-justify-content:center;
-border:0;
-border-radius:35px;
-background:#ff1744;
-color:white;
-font-size:28px;
-font-weight:bold;
+<button  
+id="rabtaStorySettingsButton"  
+type="button"  
+onclick="rabtaStorySettings()"  
+style="  
+flex:0 0 48px;  
+width:48px;  
+height:45px;  
+order:3;  
+display:flex;  
+align-items:center;  
+justify-content:center;  
+border:0;  
+border-radius:35px;  
+background:#202124;  
+color:#ff4081;  
+font-size:28px;  
+font-weight:bold;  
 ">
-»
+<svg 
+id="rabtaStorySettingsIcon"
+viewBox="0 0 24 24"
+width="25"
+height="25"
+fill="none"
+stroke="#ff4081"
+stroke-width="2"
+stroke-linecap="round"
+stroke-linejoin="round">
+<path d="M16 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/>
+<circle cx="10" cy="7" r="4"/>
+<path d="M20 21v-2a4 4 0 0 0-3-3.87"/>
+<path d="M16 3.13a4 4 0 0 1 0 7.75"/>
+</svg>
 </button>
-
 
 <button
 id="rabtaPublicStorySave"
@@ -21445,13 +21877,42 @@ white-space:nowrap;
 width:32px;
 height:32px;
 flex-shrink:0;
+position:relative;
 display:flex;
 align-items:center;
 justify-content:center;
 border-radius:50%;
-background:#34383d;
-font-size:18px;
-">🌍</span>
+overflow:hidden;
+background:linear-gradient(135deg,#ff80ab,#7c4dff);
+">
+
+<img
+id="rabtaYourStoryAvatar"
+src=""
+style="
+width:100%;
+height:100%;
+object-fit:cover;
+border-radius:50%;
+display:none;
+">
+
+<span
+id="rabtaYourStoryInitial"
+style="
+position:absolute;
+inset:0;
+display:flex;
+align-items:center;
+justify-content:center;
+color:white;
+font-size:17px;
+font-weight:bold;
+">
+R
+</span>
+
+</span>
 
 Your Story
 </button>
@@ -21468,126 +21929,897 @@ position:fixed;
 inset:0;
 z-index:1000000;
 width:100%;
-height:100vh;
 height:100dvh;
-padding:16px;
-padding-bottom:calc(16px + env(safe-area-inset-bottom));
-background:rgba(36,16,28,0.97);
-color:white;
-border-radius:20px;
+overflow:hidden !important;
+overscroll-behavior:none !important;
+padding:14px;
+padding-bottom:calc(14px + env(safe-area-inset-bottom));
+background:#fff0f5 !important;
+color:#222222 !important;
+color:#222222;
 box-sizing:border-box;
-overflow-y:auto;
+overflow:hidden;
+display:none;
+flex-direction:column;
 ">
 
-<div style="
-display:flex;
-align-items:center;
-gap:12px;
-margin-bottom:18px;
-">
+<style>
+/* ❤️ Rabta Snapchat Music Categories */
 
+#rabtaMusicCategories button:not(#rabtaMusicSearchToggle) {
+  background: transparent !important;
+  color: #000000 !important;
+  border: none !important;
+  box-shadow: none !important;
+  border-radius: 50px !important;
+  transition: background 0.2s ease;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* ❤️ Touch Highlight */
+#rabtaMusicCategories button:not(#rabtaMusicSearchToggle):active {
+  background: rgba(0,0,0,0.10) !important;
+}
+
+/* ❤️ Search Circle */
+#rabtaMusicSearchToggle {
+  background: rgba(255,255,255,0.65) !important;
+  border: 1px solid rgba(255,255,255,0.9) !important;
+  border-radius: 50% !important;
+  color: #000000 !important;
+  box-shadow: none !important;
+}
+
+  @keyframes rabtaMusicSpin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+</style>
+  
+
+<!-- ❤️ Rabta Music Panel Back Button -->
 <button
 id="rabtaMusicBack"
 type="button"
+aria-label="Close music panel"
 style="
-width:44px;
-height:44px;
-flex-shrink:0;
+display:flex;
+align-items:center;
+justify-content:center;
+width:42px;
+height:12px;
+min-height:12px;
+padding:0;
 border:0;
-border-radius:50%;
-background:#442333;
-color:white;
-font-size:22px;">
-←
+border-radius:10px;
+background:transparent;
+color:black;
+margin:-6px auto 0;
+flex-shrink:0;
+font-size:16px;
+font-weight:bold;
+letter-spacing:1px;
+line-height:5px;
+">
+<svg width="20" height="12" viewBox="0 0 20 12"
+     fill="none" xmlns="http://www.w3.org/2000/svg">
+  <path d="M3 2L10 9L17 2"
+        stroke="#24101c"
+        stroke-width="2.5"
+        stroke-linecap="round"
+        stroke-linejoin="round"/>
+</svg>
 </button>
 
-<h3 style="
-margin:0;
-color:#ff80ab;
-font-size:20px;">
-🎵 Add Music
-</h3>
 
-</div>
 
-<div style="
-padding:12px;
-background:#301522;
-border:1px solid #ff4081;
-border-radius:14px;
+<!-- ❤️ Rabta Full Screen Music Search Overlay -->
+<div
+id="rabtaMusicSearchOverlay"
+style="
+display:none;
+position:fixed;
+inset:0;
+z-index:1000005;
+background:#fff0f5;
+color:#222222;
+padding:16px;
+padding-top:calc(16px + env(safe-area-inset-top));
+padding-bottom:calc(16px + env(safe-area-inset-bottom));
+box-sizing:border-box;
+flex-direction:column;
 ">
 
-<h4 style="
-margin:0 0 12px;
-color:#ff80ab;">
-🌍 Online Music Library
-</h4>
-
-<!-- ❤️ Instagram Style Search Bar -->
-
+    <!-- ❤️ Clean Snapchat Search Header -->
 <div style="
 display:flex;
 align-items:center;
-gap:7px;
+gap:8px;
 width:100%;
-margin-bottom:10px;
-box-sizing:border-box;
+flex-shrink:0;
+margin-bottom:18px;
 ">
 
-  <input
-    id="rabtaOnlineMusicSearch"
-    type="search"
-    placeholder="🔍 Song ya artist..."
-    autocomplete="off"
-    style="
-    flex:1;
-    min-width:0;
-    width:0;
-    height:42px;
-    padding:0 11px;
-    box-sizing:border-box;
-    border:1px solid #ff80ab;
-    border-radius:12px;
-    background:white;
-    color:#222;
-    font-size:13px;
-    outline:none;
-    ">
+<!-- Close Overlay -->
+<button
+id="rabtaMusicSearchClose"
+type="button"
+style="
+width:32px;
+height:44px;
+flex-shrink:0;
+border:0;
+background:transparent;
+color:#222;
+font-size:27px;">
+×
+</button>
+
+<!-- White Search Box -->
+<div style="
+display:flex;
+align-items:center;
+flex:1;
+min-width:0;
+height:48px;
+padding:0 12px;
+gap:10px;
+border-radius:14px;
+background:#fff8fa;
+border:1px solid #eeeeee;
+box-shadow:0 2px 8px rgba(0,0,0,0.06);
+">
+
+<input
+id="rabtaOnlineMusicSearch"
+type="search"
+placeholder="Search songs or artists..."
+autocomplete="off"
+style="
+flex:1;
+min-width:0;
+height:100%;
+border:0;
+outline:none;
+background:transparent;
+color:#222222;
+font-size:14px;
+">
+
+<!-- Clear Button -->
+<button
+id="rabtaMusicSearchClear"
+type="button"
+style="
+display:none;
+border:0;
+background:transparent;
+color:#555;
+font-size:21px;
+padding:3px;">
+×
+</button>
 
   <button
-    id="rabtaOnlineMusicSearchBtn"
-    type="button"
-    style="
-    flex-shrink:0;
-    width:76px;
-    height:42px;
-    padding:0 8px;
-    border:0;
-    border-radius:12px;
-    background:#ff1744;
-    color:white;
-    font-weight:bold;
-    font-size:12px;
-    ">
-    🔍 Search
-  </button>
+id="rabtaOnlineMusicSearchBtn"
+type="button"
+style="display:none !important;">
+Search
+</button>
+
+<!-- Microphone -->
+<button
+id="rabtaMusicSearchMic"
+type="button"
+style="
+background:transparent;
+border:none;
+box-shadow:none;
+color:#222222;
+padding:5px;
+display:flex;
+align-items:center;
+justify-content:center;
+">
+<svg viewBox="0 0 24 24"
+width="22"
+height="22"
+fill="none"
+stroke="currentColor"
+stroke-width="2"
+stroke-linecap="round"
+stroke-linejoin="round">
+  <rect x="9" y="2" width="6" height="13" rx="3"/>
+  <path d="M5 10v2a7 7 0 0 0 14 0v-2"/>
+  <path d="M12 19v3"/>
+  <path d="M8 22h8"/>
+</svg>
+</button>
+
+
+
+</div>
+</div>
+
+  </div>
+
+  <!-- ❤️ Snapchat Music Categories -->
+<div
+id="rabtaMusicCategories"
+style="
+display:flex;
+align-items:center;
+gap:12px;
+width:100%;
+flex-shrink:0;
+margin-bottom:10px;
+white-space:nowrap;
+">
+
+<!-- Search Icon -->
+<button
+id="rabtaMusicSearchToggle"
+type="button"
+aria-label="Search music"
+style="
+width:34px;
+height:38px;
+flex-shrink:0;
+padding:0;
+border:0;
+border-radius:0;
+background:transparent;
+box-shadow:none;
+color:white;
+font-size:23px;
+display:flex;
+align-items:center;
+justify-content:center;">
+⌕
+</button>
+
+<button type="button"
+data-category="popular"
+style="
+padding:9px 4px;
+border:0;
+background:transparent;
+color:white;
+font-size:12px;
+font-weight:bold;">
+For You
+</button>
+
+<button type="button"
+data-category="popular"
+style="
+padding:9px 4px;
+border:0;
+background:transparent;
+color:white;
+font-size:12px;
+font-weight:bold;">
+🔥 Popular
+</button>
+
+<button type="button"
+data-category="saved"
+style="
+padding:9px 4px;
+border:0;
+background:transparent;
+color:white;
+font-size:12px;
+font-weight:bold;">
+♥ Saved
+</button>
+
+<button type="button"
+data-category="original"
+style="
+padding:9px 4px;
+border:0;
+background:transparent;
+color:white;
+font-size:12px;
+font-weight:bold;">
+♫ Original
+</button>
 
 </div>
 
+
+<!-- ❤️ Only Songs List Will Scroll -->
 <div
 id="rabtaOnlineMusicResults"
 style="
-margin-top:14px;
+flex:1;
+min-height:0;
+overflow-y:auto;
+overscroll-behavior:contain;
+padding-bottom:15px;
 color:white;
-font-size:13px;">
-🎶 Song search karne ke liye naam likho.
+font-size:13px;
+">
+
 </div>
 
+  
 </div>
 
 </div>
 `;
 
+  // ❤️ Rabta Your Story Profile Photo + Avatar
+
+(function(){
+
+  const profile = window.rabtaCurrentProfile || {};
+
+  const photo =
+    profile.photo ||
+    profile.profilePhoto ||
+    profile.photoURL ||
+    "";
+
+  const name =
+    profile.name ||
+    profile.firstName ||
+    profile.username ||
+    "R";
+
+  const avatar =
+    document.getElementById("rabtaYourStoryAvatar");
+
+  const initial =
+    document.getElementById("rabtaYourStoryInitial");
+
+  if(!avatar || !initial) return;
+
+  initial.textContent =
+    name.trim().charAt(0).toUpperCase() || "R";
+
+  if(photo){
+
+    avatar.onload = function(){
+      avatar.style.display = "block";
+      initial.style.display = "none";
+    };
+
+    avatar.onerror = function(){
+      avatar.style.display = "none";
+      initial.style.display = "flex";
+    };
+
+    avatar.src = photo;
+
+  }
+
+})();
+
+  // ❤️ Rabta Music Panel Close Button
+
+(function(){
+
+  const backButton =
+    document.getElementById("rabtaMusicBack");
+
+  const musicPanel =
+    document.getElementById("rabtaMusicFullScreen");
+
+  const searchOverlay =
+    document.getElementById("rabtaMusicSearchOverlay");
+
+  if(!backButton || !musicPanel) return;
+
+  backButton.onclick = function(event){
+
+    event.preventDefault();
+    event.stopPropagation();
+
+    // Search overlay bhi band karo
+
+    // ❤️ Floating Music Overlay Card bhi band karo
+const floatingMusicCard =
+  document.getElementById("rabtaFloatingMusicPanel");
+
+if(floatingMusicCard){
+  floatingMusicCard.remove();
+}
+
+// ❤️ Music Preview bhi band karo
+if(window.rabtaActiveMusicPreview){
+  window.rabtaActiveMusicPreview.pause();
+  window.rabtaActiveMusicPreview.currentTime = 0;
+  window.rabtaActiveMusicPreview = null;
+}
+    
+    if(searchOverlay){
+      searchOverlay.style.display = "none";
+    }
+
+    // Fullscreen music panel band karo
+    musicPanel.style.display = "none";
+
+    console.log("❤️ Rabta Music Panel Closed");
+
+  };
+
+})();
+
+  // ❤️ Rabta Music Panel Drag Up / Down
+
+(function(){
+
+  const handle = document.getElementById("rabtaMusicBack");
+  const panel = document.getElementById("rabtaMusicFullScreen");
+
+  if(!handle || !panel) return;
+
+  let startY = 0;
+  let currentY = 0;
+  let dragging = false;
+
+  handle.style.position = "relative";
+  handle.style.touchAction = "none";
+
+  // Handle ka touch area bada, design same
+  handle.style.setProperty("overflow", "visible");
+
+  handle.onpointerdown = function(e){
+
+    e.preventDefault();
+
+    dragging = true;
+    startY = e.clientY - currentY;
+
+    handle.setPointerCapture(e.pointerId);
+
+    panel.style.transition = "none";
+  };
+
+  handle.onpointermove = function(e){
+
+    if(!dragging) return;
+
+    currentY = Math.max(
+      0,
+      Math.min(window.innerHeight - 80, e.clientY - startY)
+    );
+
+    panel.style.transform =
+      "translateY(" + currentY + "px)";
+  };
+
+  function stopDragging(){
+
+    if(!dragging) return;
+
+    dragging = false;
+
+    panel.style.transition =
+      "transform 0.18s ease";
+  }
+
+  handle.onpointerup = stopDragging;
+  handle.onpointercancel = stopDragging;
+
+})();
+
+// ❤️ RABTA MUSIC BADGE STYLE SWITCH
+
+(function(){
+
+  const selector =
+    document.getElementById("rabtaMusicBadgeStyleSelector");
+
+  const musicTitle =
+    document.getElementById("rabtaMusicDefaultTitle");
+
+  const badge =
+    document.getElementById("rabtaStoryMusicBadge");
+
+  if(!selector || !musicTitle || !badge) return;
+
+  function selectStyle(style){
+
+  // ❤️ Rabta Selected Music Badge Style Save
+window.rabtaSelectedStoryMusicBadgeStyle = style;
+
+    // ❤️ None par Music title dikhega
+    musicTitle.style.display =
+      style === "none" ? "block" : "none";
+
+    // ❤️ Baaki styles par badge dikhega
+    badge.style.display =
+      style === "none" ? "none" : "flex";
+
+
+  // ❤️ RABTA MUSIC BADGE STYLES
+
+if(style === "small"){
+
+  const musicCover =
+  badge.querySelector("#rabtaMusicBadgeCover");
+
+if(musicCover){
+  musicCover.style.animation = "none";
+  musicCover.style.transform = "none";
+}
+
+  badge.style.flexDirection = "row";
+  badge.style.width = "auto";
+  badge.style.minWidth = "190px";
+  badge.style.maxWidth = "260px";
+  badge.style.padding = "10px 14px";
+  badge.style.borderRadius = "14px";
+
+  const cover = badge.querySelector("#rabtaMusicBadgeCover");
+
+  if(cover){
+    cover.style.width = "48px";
+    cover.style.height = "48px";
+    cover.style.borderRadius = "8px";
+  }
+
+}
+
+if(style === "big"){
+
+  const musicCover =
+  badge.querySelector("#rabtaMusicBadgeCover");
+
+if(musicCover){
+  musicCover.style.animation = "none";
+  musicCover.style.transform = "none";
+}
+
+  badge.style.flexDirection = "column";
+  badge.style.width = "230px";
+  badge.style.minWidth = "230px";
+  badge.style.maxWidth = "230px";
+  badge.style.padding = "14px";
+  badge.style.borderRadius = "18px";
+  badge.style.textAlign = "center";
+  badge.style.gap = "10px";
+
+  const cover = badge.querySelector("#rabtaMusicBadgeCover");
+
+  if(cover){
+    cover.style.width = "200px";
+    cover.style.height = "150px";
+    cover.style.borderRadius = "12px";
+    cover.style.objectFit = "cover";
+  }
+
+}
+
+    // ❤️ RABTA ROTATING MUSIC DISC
+
+if(style === "disc"){
+
+  badge.style.flexDirection = "row";
+  badge.style.width = "260px";
+  badge.style.minWidth = "260px";
+  badge.style.maxWidth = "260px";
+  badge.style.padding = "12px";
+  badge.style.borderRadius = "18px";
+  badge.style.gap = "14px";
+
+  const cover =
+    badge.querySelector("#rabtaMusicBadgeCover");
+
+  if(cover){
+
+    cover.style.width = "64px";
+    cover.style.height = "64px";
+    cover.style.borderRadius = "50%";
+    cover.style.objectFit = "cover";
+    cover.style.animation =
+      "rabtaMusicDiscRotate 4s linear infinite";
+
+  }
+
+}
+
+  // ❤️ Music Title Wali Exact Position
+badge.style.position = "fixed";
+badge.style.left = "50%";
+badge.style.top = "50%";
+badge.style.transform = "translate(-50%,-50%)";
+badge.style.margin = "0";
+
+    selector.querySelectorAll("[data-rabta-badge-style]")
+      .forEach(function(button){
+
+        const active =
+          button.dataset.rabtaBadgeStyle === style;
+
+        button.style.color =
+          active ? "#ff4081" : "white";
+
+        button.style.opacity =
+          active ? "1" : "0.65";
+      });
+  }
+
+  selector.querySelectorAll("[data-rabta-badge-style]")
+    .forEach(function(button){
+
+      button.onclick = function(){
+        selectStyle(button.dataset.rabtaBadgeStyle);
+      };
+
+    });
+
+  // ❤️ Default: None selected
+  selectStyle("none");
+
+})();
+
+  // ❤️ RABTA MUSIC BADGE DRAG + PINCH RESIZE
+
+(function(){
+
+  const badge =
+    document.getElementById("rabtaStoryMusicBadge");
+
+  const stage =
+    document.getElementById("rabtaStoryStickerStage");
+
+  if(!badge || !stage) return;
+
+  let dragging = false;
+  let pinching = false;
+  let suppressClick = false;
+
+  let startX = 0;
+  let startY = 0;
+  let startLeft = 50;
+  let startTop = 50;
+
+  let badgeScale =
+    Number(window.rabtaStoryMusicBadgeScale) || 1;
+
+  let pinchStartDistance = 0;
+  let pinchStartScale = badgeScale;
+
+  const activePointers = new Map();
+
+  function updateBadgeTransform(){
+
+    badge.style.transform =
+      "translate(-50%,-50%) scale(" +
+      badgeScale + ")";
+
+    window.rabtaStoryMusicBadgeScale =
+      badgeScale;
+  }
+
+  function getDistance(){
+
+    const points = Array.from(activePointers.values());
+
+    if(points.length < 2) return 0;
+
+    const dx = points[0].x - points[1].x;
+    const dy = points[0].y - points[1].y;
+
+    return Math.sqrt(dx * dx + dy * dy);
+  }
+
+  badge.style.position = "absolute";
+  badge.style.left = "50%";
+  badge.style.top = "50%";
+  badge.style.pointerEvents = "auto";
+  badge.style.touchAction = "none";
+
+  updateBadgeTransform();
+
+  // ❤️ Music Panel Click
+  badge.addEventListener("click", function(e){
+
+    e.preventDefault();
+    e.stopPropagation();
+
+    if(suppressClick){
+      suppressClick = false;
+      return;
+    }
+
+    if(typeof window.rabtaReopenMusicPanel === "function"){
+      window.rabtaReopenMusicPanel();
+    }
+
+  });
+
+  // ❤️ Pointer Down
+  badge.addEventListener("pointerdown", function(e){
+
+    if(badge.style.display === "none") return;
+
+    e.preventDefault();
+    e.stopPropagation();
+
+    activePointers.set(e.pointerId, {
+      x: e.clientX,
+      y: e.clientY
+    });
+
+    try {
+      badge.setPointerCapture(e.pointerId);
+    } catch(error){}
+
+    if(activePointers.size === 1){
+
+      dragging = true;
+      pinching = false;
+
+      startX = e.clientX;
+      startY = e.clientY;
+
+      startLeft = parseFloat(badge.style.left) || 50;
+      startTop = parseFloat(badge.style.top) || 50;
+
+      const deleteZone =
+        document.getElementById("rabtaStickerDeleteZone");
+
+      if(deleteZone){
+        deleteZone.style.display = "flex";
+      }
+
+    }
+
+    // ❤️ Do Ungliyon Se Resize
+    if(activePointers.size === 2){
+
+      dragging = false;
+      pinching = true;
+      suppressClick = true;
+
+      pinchStartDistance = getDistance();
+      pinchStartScale = badgeScale;
+
+      const deleteZone =
+        document.getElementById("rabtaStickerDeleteZone");
+
+      if(deleteZone){
+        deleteZone.style.display = "none";
+      }
+
+    }
+
+  });
+
+  // ❤️ Pointer Move
+  badge.addEventListener("pointermove", function(e){
+
+    if(!activePointers.has(e.pointerId)) return;
+
+    e.preventDefault();
+
+    activePointers.set(e.pointerId, {
+      x: e.clientX,
+      y: e.clientY
+    });
+
+    // ❤️ Pinch Resize
+    if(pinching && activePointers.size >= 2){
+
+      const currentDistance = getDistance();
+
+      if(pinchStartDistance > 0){
+
+        let newScale =
+          pinchStartScale *
+          (currentDistance / pinchStartDistance);
+
+        badgeScale = Math.max(
+          0.60,
+          Math.min(1.60, newScale)
+        );
+
+        updateBadgeTransform();
+
+      }
+
+      return;
+    }
+
+    // ❤️ Single Finger Drag
+    if(!dragging) return;
+
+    const rect = stage.getBoundingClientRect();
+
+    let dx = e.clientX - startX;
+    let dy = e.clientY - startY;
+
+    let left =
+      startLeft + (dx / rect.width) * 100;
+
+    let top =
+      startTop + (dy / rect.height) * 100;
+
+    left = Math.max(5, Math.min(95, left));
+    top = Math.max(5, Math.min(95, top));
+
+    badge.style.left = left + "%";
+    badge.style.top = top + "%";
+
+    window.rabtaStoryMusicBadgePosition = {
+      left: left,
+      top: top
+    };
+
+  });
+
+  // ❤️ Pointer Release
+  function releaseBadge(e){
+
+    if(!activePointers.has(e.pointerId)) return;
+
+    activePointers.delete(e.pointerId);
+
+    if(pinching){
+
+      pinching = false;
+      dragging = false;
+
+      suppressClick = true;
+
+    }else if(dragging){
+
+      dragging = false;
+
+      const deleteZone =
+        document.getElementById("rabtaStickerDeleteZone");
+
+      if(deleteZone){
+
+        const badgeRect = badge.getBoundingClientRect();
+        const zoneRect = deleteZone.getBoundingClientRect();
+
+        const centerX =
+          badgeRect.left + badgeRect.width / 2;
+
+        const centerY =
+          badgeRect.top + badgeRect.height / 2;
+
+        if(
+          centerX >= zoneRect.left &&
+          centerX <= zoneRect.right &&
+          centerY >= zoneRect.top &&
+          centerY <= zoneRect.bottom
+        ){
+
+          badge.style.display = "none";
+
+        }
+
+        deleteZone.style.display = "none";
+
+      }
+
+    }
+
+    if(activePointers.size === 0){
+
+      dragging = false;
+      pinching = false;
+
+    }
+
+  }
+
+  badge.addEventListener("pointerup", releaseBadge);
+  badge.addEventListener("pointercancel", releaseBadge);
+
+})();
 
   
   
@@ -21665,6 +22897,245 @@ musicPicker.click();
 let rabtaOpenOnlineMusic =
   app.querySelector("#rabtaOpenOnlineMusic");
 
+  // ❤️ Rabta Music Full Screen Search Controls
+
+(function(){
+
+  const toggle =
+    document.getElementById("rabtaMusicSearchToggle");
+
+  const overlay =
+    document.getElementById("rabtaMusicSearchOverlay");
+
+  const close =
+    document.getElementById("rabtaMusicSearchClose");
+
+  const input =
+    document.getElementById("rabtaOnlineMusicSearch");
+
+  const searchButton =
+    document.getElementById("rabtaOnlineMusicSearchBtn");
+
+  const clear =
+    document.getElementById("rabtaMusicSearchClear");
+
+  const mic =
+    document.getElementById("rabtaMusicSearchMic");
+
+  const results =
+    document.getElementById("rabtaOnlineMusicResults");
+
+  if(!toggle || !overlay || !input || !results) return;
+
+  // Results ko overlay mein le jaane ke liye placeholder
+  const placeholder = document.createComment("Music Results Position");
+
+  results.parentNode.insertBefore(placeholder, results);
+
+  function openSearch(){
+
+    overlay.style.display = "flex";
+
+    overlay.appendChild(results);
+
+    results.style.display = "block";
+    results.style.flex = "1";
+    results.style.minHeight = "0";
+    results.style.overflowY = "auto";
+
+    input.focus();
+
+  }
+
+  function closeSearch(){
+
+    overlay.style.display = "none";
+
+    placeholder.parentNode.insertBefore(
+      results,
+      placeholder.nextSibling
+    );
+
+    results.style.flex = "1";
+
+  }
+
+  toggle.addEventListener("click", openSearch);
+
+  close.addEventListener("click", closeSearch);
+
+  clear.addEventListener("click", function(){
+
+    input.value = "";
+    input.focus();
+
+  });
+
+// ❤️ Rabta Google Style Voice Search Overlay
+
+mic.addEventListener("click", function(){
+
+  const SpeechRecognition =
+    window.SpeechRecognition ||
+    window.webkitSpeechRecognition;
+
+  if(!SpeechRecognition){
+    alert("Voice search is browser mein supported nahi hai.");
+    return;
+  }
+
+  const recognition = new SpeechRecognition();
+
+  recognition.lang = "en-IN";
+  recognition.continuous = false;
+  recognition.interimResults = true;
+
+  // ❤️ Voice Overlay
+  const voiceOverlay = document.createElement("div");
+
+  voiceOverlay.style.cssText = `
+    position:fixed;
+    inset:0;
+    z-index:1000020;
+    background:rgba(0,0,0,0.55);
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    padding:22px;
+    box-sizing:border-box;
+  `;
+
+  const voiceBox = document.createElement("div");
+
+  voiceBox.style.cssText = `
+    width:100%;
+    max-width:360px;
+    background:#ffffff;
+    border-radius:22px;
+    padding:35px 20px;
+    text-align:center;
+    box-sizing:border-box;
+  `;
+
+  voiceBox.innerHTML = `
+    <div style="
+      font-size:17px;
+      font-weight:600;
+      color:#222;
+      margin-bottom:30px;
+    ">Rabta Voice Search</div>
+
+    <div id="rabtaVoiceMicCircle" style="
+  width:85px;
+  height:85px;
+  margin:auto;
+  background:transparent !important;
+  box-shadow:none !important;
+  border:none !important;
+  border-radius:0 !important;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  color:#000000;
+">
+  
+    <svg viewBox="0 0 24 24"
+width="42"
+height="42"
+fill="none"
+stroke="black"
+stroke-width="2"
+stroke-linecap="round"
+stroke-linejoin="round">
+  <rect x="9" y="2" width="6" height="13" rx="3"/>
+  <path d="M5 10v2a7 7 0 0 0 14 0v-2"/>
+  <path d="M12 19v3"/>
+  <path d="M8 22h8"/>
+</svg>
+    </div>
+
+    <div id="rabtaVoiceStatus" style="
+      color:#222;
+      font-size:14px;
+      margin-top:28px;
+    ">सुन रहा हूँ...</div>
+
+    <button id="rabtaVoiceClose" style="
+      margin-top:30px;
+      border:0;
+      background:transparent;
+      color:#333;
+      font-size:15px;
+      padding:10px 25px;
+    ">× बंद करें</button>
+  `;
+
+  voiceOverlay.appendChild(voiceBox);
+  document.body.appendChild(voiceOverlay);
+
+  const status =
+    voiceBox.querySelector("#rabtaVoiceStatus");
+
+  const closeVoice =
+    voiceBox.querySelector("#rabtaVoiceClose");
+
+  let voiceClosed = false;
+
+  function closeVoiceOverlay(){
+    if(voiceClosed) return;
+
+    voiceClosed = true;
+
+    try{
+      recognition.stop();
+    }catch(e){}
+
+    voiceOverlay.remove();
+  }
+
+  closeVoice.onclick = closeVoiceOverlay;
+
+  recognition.onstart = function(){
+    status.textContent = "🎙 सुन रहा हूँ...";
+  };
+
+  recognition.onresult = function(event){
+
+    const spokenText =
+      event.results[event.results.length - 1][0].transcript;
+
+    status.textContent = spokenText;
+
+    if(event.results[event.results.length - 1].isFinal){
+
+      input.value = spokenText;
+
+      closeVoiceOverlay();
+
+      if(searchButton){
+        searchButton.click();
+      }
+
+    }
+  };
+
+  recognition.onerror = function(){
+    status.textContent =
+      "आवाज़ समझ नहीं आई। दोबारा कोशिश करें।";
+  };
+
+  recognition.onend = function(){
+    if(!voiceClosed){
+      status.textContent = "Voice Search बंद हो गया।";
+    }
+  };
+
+  recognition.start();
+
+});
+
+})();
+
   // ❤️ Rabta Global Music Panel Getter
 window.rabtaGetMusicPanel = function(){
 
@@ -21719,159 +23190,88 @@ let rabtaMusicFullScreen =
   document.getElementById("rabtaMusicFullScreen");
 
   
-  
-if (rabtaOpenOnlineMusic) {
+  // ❤️ Rabta Universal Music Panel — Story + Post/Reel + Vibes
 
-rabtaOpenOnlineMusic.onclick = function () {
+window.rabtaOpenSharedMusicPanel = function(event){
 
-  let musicPanel =
+  if(event){
+    event.preventDefault();
+    event.stopPropagation();
+  }
+
+  const musicPanel =
     document.getElementById("rabtaMusicFullScreen");
 
-  // ❤️ Story ya Post/Reel Editor detect karo
-  let storyScreen =
+  const storyScreen =
     app.querySelector("#rabtaStoryPreviewScreen");
 
-  let postEditor =
+  const postEditor =
     document.getElementById("rabtaPostReelEditor");
 
-  let musicTarget = postEditor || storyScreen;
+  const musicTarget = postEditor || storyScreen;
 
-  if (!musicPanel || !musicTarget) {
+  if(!musicPanel || !musicTarget){
     alert("Music Editor nahi mila ❤️");
     return;
   }
 
-  if (musicPanel.parentElement !== musicTarget) {
+  if(musicPanel.parentElement !== musicTarget){
     musicTarget.appendChild(musicPanel);
   }
 
-  let storyMode = !!storyScreen && musicTarget === storyScreen;
+  // ❤️ Story ka selected music pause karo
+if(!postEditor && storyScreen){
 
+  const oldStoryAudio =
+    document.getElementById("rabtaSelectedStoryMusic");
+
+  if(oldStoryAudio){
+    oldStoryAudio.pause();
+  }
+
+  const oldTrimPlayer =
+    document.getElementById("rabtaStoryMusicPlayer");
+
+  if(oldTrimPlayer){
+    oldTrimPlayer.pause();
+  }
+}
+
+  
   musicTarget.style.position = "relative";
   musicTarget.style.overflow = "hidden";
 
-
-
-  musicPanel.style.display = "block";
-  musicPanel.style.position = "absolute";
+  musicPanel.style.display = "flex";
+  musicPanel.style.position = "fixed";
   musicPanel.style.inset = "0";
   musicPanel.style.width = "100%";
   musicPanel.style.height = "100%";
-  musicPanel.style.minHeight = "100%";
   musicPanel.style.zIndex = "1000000";
-  musicPanel.style.overflowY = "auto";
-  musicPanel.style.boxSizing = "border-box";
-  musicPanel.style.background = "rgba(36,16,28,0.97)";
+  musicPanel.style.background = "#ffffff";
+  musicPanel.style.color = "#222222";
+  musicPanel.style.overflow = "hidden";
 
-  // ❤️ Rabta Music Search Initialize
-if (
-  typeof window.rabtaInitSharedMusicSearch === "function"
-) {
-  window.rabtaInitSharedMusicSearch(musicPanel);
-} else {
-  console.error("Rabta Shared Music Search function missing!");
-}
-  
-    rabtaMusicPageOpen = true;
-
-  // ❤️ Rabta Music Categories
-let rabtaCategoryRow =
-  document.getElementById("rabtaMusicCategoryRow");
-
-if (!rabtaCategoryRow) {
-
-  rabtaCategoryRow = document.createElement("div");
-  rabtaCategoryRow.id = "rabtaMusicCategoryRow";
-
-  rabtaCategoryRow.style.cssText =
-    "display:flex;gap:8px;overflow-x:auto;" +
-    "padding:12px 8px;white-space:nowrap;" +
-    "scrollbar-width:none;";
-
-  let searchInput =
-    musicPanel.querySelector("#rabtaOnlineMusicSearch");
-
-let searchButton =
-    musicPanel.querySelector("#rabtaOnlineMusicSearchBtn");
-
-let results =
-    musicPanel.querySelector("#rabtaOnlineMusicResults");
-
-  const categories = [
-    { name: "🎵 Popular", query: "" },
-    { name: "🎬 Bollywood", query: "Bollywood" },
-    { name: "🎤 Punjabi", query: "Punjabi" },
-    { name: "🎶 Haryanvi", query: "Haryanvi" },
-    { name: "❤️ Bhojpuri", query: "Bhojpuri" }
-  ];
-
-  categories.forEach(function(category) {
-
-    let button = document.createElement("button");
-
-    button.type = "button";
-    button.textContent = category.name;
-
-    button.style.cssText =
-      "flex-shrink:0;padding:10px 15px;" +
-      "border:1px solid #ff4081;" +
-      "border-radius:22px;background:#442333;" +
-      "color:white;font-size:13px;font-weight:bold;";
-
-    button.onclick = function() {
-
-      if (!searchInput || !searchButton || !results) {
-        alert("Bhai, Music search nahi mila ❤️");
-        return;
-      }
-
-      searchInput.value = category.query;
-
-      // ❤️ Search ko ek hi baar trigger karo
-      searchButton.click();
-
-      rabtaCategoryRow
-        .querySelectorAll("button")
-        .forEach(function(otherButton) {
-          otherButton.style.background = "#442333";
-        });
-
-      button.style.background = "#ff4081";
-    };
-
-    rabtaCategoryRow.appendChild(button);
-  });
-
-    // ❤️ Categories ko Search bar ke niche rakho
-  let musicResults =
-    musicPanel.querySelector("#rabtaOnlineMusicResults");
-
-  if (musicResults && musicResults.parentElement) {
-    musicResults.parentElement.insertBefore(
-      rabtaCategoryRow,
-      musicResults
-    );
+  if(typeof window.rabtaInitSharedMusicSearch === "function"){
+    window.rabtaInitSharedMusicSearch(musicPanel);
   }
 
-}
+  window.rabtaMusicPageOpen = true;
 
-  // ❤️ Music panel khulte hi suggested songs load karo
-setTimeout(function() {
-  let searchButton =
-    musicPanel.querySelector("#rabtaOnlineMusicSearchBtn");
-
-let searchInput =
-    musicPanel.querySelector("#rabtaOnlineMusicSearch");
-
-  if (searchButton && searchInput) {
-    searchInput.value = "";
-    searchButton.click();
-  }
-}, 700);
-  
 };
 
-} // ❤️ Missing closing bracket fixed
+// ❤️ Story Music Button — Dynamic Click Support
+
+document.addEventListener("click",function(event){
+
+  const button = event.target.closest(
+    "#rabtaOpenOnlineMusic"
+  );
+
+  if(!button) return;
+
+  window.rabtaOpenSharedMusicPanel(event);
+
+},true);
 
   // ❤️ Rabta Post/Reel Add Music Button Connect
 
@@ -21898,10 +23298,7 @@ if (!window.rabtaPostMusicClickBound) {
       typeof storyMusicButton.onclick === "function"
     ) {
 
-      storyMusicButton.onclick.call(
-        storyMusicButton,
-        event
-      );
+      window.rabtaOpenSharedMusicPanel(event);
 
     } else {
 
@@ -22845,6 +24242,14 @@ sticker.addEventListener("pointerdown", function(e) {
     sticker.setPointerCapture(e.pointerId);
   } catch (error) {}
 
+  // ❤️ Drag start hote hi Delete Zone dikhao
+let deleteZone =
+  document.getElementById("rabtaStickerDeleteZone");
+
+if (deleteZone) {
+  deleteZone.style.display = "flex";
+}
+
   if (rabtaActivePointers.size === 1) {
     rabtaStickerOffsetX = e.clientX - stickerRect.left;
     rabtaStickerOffsetY = e.clientY - stickerRect.top;
@@ -23042,413 +24447,6 @@ console.log("❤️ Rabta Online GIF Search Ready");
   
 console.log("❤️ Rabta Music Overlay Ready");
 
-  // ❤️ Rabta Music Duration + Back + Done
-
-let rabtaDurationButtons =
-  app.querySelectorAll("[data-music-seconds]");
-
-let rabtaDurationLabel =
-  app.querySelector("#rabtaMusicDurationLabel");
-
-let rabtaClipBackButton =
-  app.querySelector("#rabtaClipBackButton");
-
-let rabtaClipDoneButton =
-  app.querySelector("#rabtaClipDoneButton");
-
-let rabtaMusicPlayer =
-  app.querySelector("#rabtaStoryMusicPlayer");
-
-if (!window.rabtaSelectedClipSeconds) {
-  window.rabtaSelectedClipSeconds = 15;
-}
-
-// ❤️ Duration selection: 10s se 15s
-rabtaDurationButtons.forEach(function(button) {
-
-  let seconds = Number(
-    button.getAttribute("data-music-seconds")
-  );
-
-  button.style.background =
-    seconds === Number(window.rabtaSelectedClipSeconds)
-      ? "#ff1744"
-      : "#442333";
-
-  button.onclick = function() {
-
-    window.rabtaSelectedClipSeconds = seconds;
-
-        // ❤️ Waveform ki duration bhi update karo
-    if (window.rabtaSetMusicTrimDuration) {
-      window.rabtaSetMusicTrimDuration(seconds);
-    }
-    
-    musicStartTime = 0;
-    musicDuration = seconds;
-    musicEndTime = seconds;
-
-    rabtaDurationButtons.forEach(function(item) {
-
-      let itemSeconds = Number(
-        item.getAttribute("data-music-seconds")
-      );
-
-      item.style.background =
-        itemSeconds === seconds
-          ? "#ff1744"
-          : "#442333";
-
-    });
-
-    if (rabtaDurationLabel) {
-      rabtaDurationLabel.textContent =
-        "❤️ Selected Clip: " + seconds + " seconds";
-    }
-
-    // ❤️ Purana preview band karo
-    if (rabtaMusicPlayer) {
-      rabtaMusicPlayer.pause();
-      rabtaMusicPlayer.currentTime = 0;
-    }
-
-    if (musicTrimTimer) {
-      clearTimeout(musicTrimTimer);
-      musicTrimTimer = null;
-    }
-
-    if (musicCountdownTimer) {
-      clearInterval(musicCountdownTimer);
-      musicCountdownTimer = null;
-    }
-
-    console.log(
-      "❤️ Rabta selected duration:",
-      seconds
-    );
-
-  };
-
-});
-
-// ❤️ Back: music stop karke song list kholo
-if (rabtaClipBackButton) {
-
-  rabtaClipBackButton.onclick = function() {
-
-    if (rabtaMusicPlayer) {
-      rabtaMusicPlayer.pause();
-      rabtaMusicPlayer.currentTime = 0;
-    }
-
-    if (musicTrimTimer) {
-      clearTimeout(musicTrimTimer);
-      musicTrimTimer = null;
-    }
-
-    if (musicCountdownTimer) {
-      clearInterval(musicCountdownTimer);
-      musicCountdownTimer = null;
-    }
-
-    // ❤️ Last search query save rakho
-    window.rabtaReturnToSongList = true;
-
-    if (
-      typeof window.rabtaLastMusicSearchQuery !== "string"
-    ) {
-      window.rabtaLastMusicSearchQuery = "";
-    }
-
-    // ❤️ Music selection overlay wapas kholo
-    let musicButton =
-      app.querySelector("#rabtaOpenOnlineMusic");
-
-    if (musicButton) {
-      musicButton.click();
-  }
-
-    let searchInput =
-      app.querySelector("#rabtaOnlineMusicSearch");
-
-    let searchButton =
-      app.querySelector("#rabtaOnlineMusicSearchBtn");
-
-    if (
-      searchInput &&
-      searchButton &&
-      window.rabtaLastMusicSearchQuery
-    ) {
-      searchInput.value =
-        window.rabtaLastMusicSearchQuery;
-
-      searchButton.click();
-    }
-
-  };
-
-}
-
-// ❤️ Rabta Done: Clean Music Banner + Autoplay + Loop
-
-if (rabtaClipDoneButton) {
-
-  rabtaClipDoneButton.onclick = function() {
-
-    // ❤️ Trim editor ka music band karo
-    if (rabtaMusicPlayer) {
-      rabtaMusicPlayer.pause();
-    }
-
-    if (musicTrimTimer) {
-      clearTimeout(musicTrimTimer);
-      musicTrimTimer = null;
-    }
-
-    if (musicCountdownTimer) {
-      clearInterval(musicCountdownTimer);
-      musicCountdownTimer = null;
-    }
-
-    // ❤️ Waveform se selected start aur duration lo
-    let selectedTrim =
-      typeof window.rabtaGetSelectedMusicTrim === "function"
-        ? window.rabtaGetSelectedMusicTrim()
-        : {
-            start: Number(window.rabtaMusicStartTime || 0),
-            duration: Number(window.rabtaSelectedClipSeconds || 15)
-          };
-
-    let selectedStart = Math.max(0, Number(selectedTrim.start || 0));
-
-    let selectedSeconds = Math.max(
-      1,
-      Number(selectedTrim.duration || window.rabtaSelectedClipSeconds || 15)
-    );
-
-    // ❤️ Story save ke liye trim values preserve karo
-    musicStartTime = selectedStart;
-    musicDuration = selectedSeconds;
-    musicEndTime = selectedStart + selectedSeconds;
-
-    window.rabtaMusicStartTime = selectedStart;
-    window.rabtaSelectedClipSeconds = selectedSeconds;
-
-    // ❤️ Story preview screen
-    let storyScreen =
-      app.querySelector("#rabtaStoryPreviewScreen");
-
-    if (!storyScreen) {
-      alert("Bhai, Story Preview screen nahi mili ❤️");
-      return;
-    }
-
-    // ❤️ Purana banner aur audio clean karo
-    let oldMusicBadge =
-      storyScreen.querySelector("#rabtaSelectedMusicBadge");
-
-    if (oldMusicBadge) {
-      oldMusicBadge.remove();
-    }
-
-    // ❤️ Naya clean music banner
-    let musicBadge = document.createElement("div");
-
-    musicBadge.id = "rabtaSelectedMusicBadge";
-
-    musicBadge.style.cssText =
-      "position:absolute;" +
-      "top:6px;" +
-      "left:40px;" +
-      "right:40px;" +
-      "z-index:400;" +
-      "padding:8px 10px;" +
-      "background:linear-gradient(135deg,rgba(255,23,68,0.96),rgba(70,20,55,0.97));" +
-      "border:1px solid rgba(255,255,255,0.35);" +
-      "border-radius:12px;" +
-      "box-sizing:border-box;" +
-      "color:white;" +
-      "box-shadow:0 5px 18px rgba(0,0,0,0.3);";
-
-    let songTitle = document.createElement("div");
-
-    songTitle.textContent =
-      "♫  " +
-      (musicFile && musicFile.name
-        ? musicFile.name
-        : "Selected Online Song");
-
-    songTitle.style.cssText =
-      "font-weight:600;" +
-      "font-size:14px;" +
-      "white-space:nowrap;" +
-      "overflow:hidden;" +
-      "text-overflow:ellipsis;";
-
-    musicBadge.appendChild(songTitle);
-
-    // ❤️ Hidden audio: controls nahi, selected clip loop hoga
-    let previewAudio = document.createElement("audio");
-
-    previewAudio.id = "rabtaSelectedStoryMusic";
-    previewAudio.src = musicURL;
-    previewAudio.controls = false;
-    previewAudio.preload = "auto";
-    previewAudio.loop = false;
-    previewAudio.volume = 1;
-    previewAudio.style.display = "none";
-
-    musicBadge.appendChild(previewAudio);
-
-    // ❤️ Clip ke start/end par loop karo
-    let loopStart = selectedStart;
-    let loopEnd = selectedStart + selectedSeconds;
-    let loopReady = false;
-
-    function startSelectedMusicLoop() {
-
-      if (!previewAudio.isConnected) return;
-
-      if (
-        Number.isFinite(previewAudio.duration) &&
-        previewAudio.duration > 0
-      ) {
-        loopStart = Math.min(
-          selectedStart,
-          Math.max(0, previewAudio.duration - 0.1)
-        );
-
-        loopEnd = Math.min(
-          selectedStart + selectedSeconds,
-          previewAudio.duration
-        );
-      }
-
-      if (loopEnd <= loopStart) {
-        loopEnd = Math.min(
-          loopStart + selectedSeconds,
-          previewAudio.duration || loopStart + selectedSeconds
-        );
-      }
-
-      previewAudio.currentTime = loopStart;
-
-      previewAudio.play().catch(function(error) {
-        console.log(
-          "Rabta music autoplay error:",
-          error.message
-        );
-      });
-    }
-
-    previewAudio.addEventListener("loadedmetadata", function() {
-      if (!loopReady) {
-        loopReady = true;
-        startSelectedMusicLoop();
-      }
-    });
-
-    previewAudio.addEventListener("timeupdate", function() {
-
-      if (!previewAudio.isConnected || previewAudio.paused) return;
-
-      if (previewAudio.currentTime >= loopEnd - 0.08) {
-        previewAudio.currentTime = loopStart;
-
-        previewAudio.play().catch(function(error) {
-          console.log("Rabta music loop error:", error.message);
-        });
-      }
-    });
-
-    previewAudio.addEventListener("ended", function() {
-
-      if (!previewAudio.isConnected) return;
-
-      previewAudio.currentTime = loopStart;
-
-      previewAudio.play().catch(function(error) {
-        console.log("Rabta music repeat error:", error.message);
-      });
-    });
-
-    let durationLabel = document.createElement("div");
-
-    durationLabel.textContent =
-      "♫  " + selectedSeconds + " sec clip  •  Repeat on";
-
-    durationLabel.style.cssText =
-      "font-size:11px;" +
-      "color:#ffd1e1;" +
-      "margin-top:5px;";
-
-    musicBadge.appendChild(durationLabel);
-
-    // ❤️ Banner ko preview screen par lagao
-    storyScreen.appendChild(musicBadge);
-
-    // ❤️ Music panel band karo
-    let musicPanel =
-      app.querySelector("#rabtaMusicFullScreen");
-
-    if (musicPanel) {
-      musicPanel.style.display = "none";
-    }
-
-    rabtaMusicPageOpen = false;
-
-    // ❤️ Trim controls band karo
-    let musicControls =
-      app.querySelector("#rabtaMusicTrimControls");
-
-    if (musicControls) {
-      musicControls.style.display = "none";
-    }
-
-    // ❤️ Story Save buttons wapas show karo
-let storySaveBar =
-  document.getElementById("rabtaStorySaveBar");
-
-if(storySaveBar){
-  storySaveBar.style.display = "flex";
-}
-
-    // ❤️ Audio metadata ready ho to play; warna loadedmetadata par play
-    if (previewAudio.readyState >= 1) {
-      loopReady = true;
-      startSelectedMusicLoop();
-    }
-
-    console.log(
-      "❤️ Rabta selected music loop ready:",
-      "Start:", selectedStart,
-      "Duration:", selectedSeconds
-    );
-
-  };
-
-  }
-  
-  // ❤️ Rabta Music Back Button Fix
-let rabtaMusicBackButton =
-  document.getElementById("rabtaMusicBack");
-
-if (rabtaMusicBackButton) {
-
-  rabtaMusicBackButton.onclick = function () {
-
-    let musicPanel =
-  document.getElementById("rabtaMusicFullScreen");
-
-    if (musicPanel) {
-      musicPanel.style.display = "none";
-    }
-
-    rabtaMusicPageOpen = false;
-
-  };
-
-}
   
   // ❤️ Rabta Online Music Search - Jamendo
 
@@ -23493,7 +24491,7 @@ if(
   // ❤️ Rabta Story Music Bridge
 window.rabtaStoryMusicBridge = {
 
-  selectMusic: function(file, url){
+  selectMusic: function(file, url, coverUrl, musicTitle, musicArtist){
 
     musicFile = file;
 
@@ -23502,6 +24500,26 @@ window.rabtaStoryMusicBridge = {
     }
 
     musicURL = url;
+
+  // ❤️ Rabta: Selected Music Badge Details Save
+window.rabtaSelectedStoryMusicMeta = {
+  coverUrl: coverUrl || "",
+  musicTitle: musicTitle || "",
+  musicArtist: musicArtist || ""
+};
+
+console.log(
+  "❤️ Rabta Music Badge Details:",
+  window.rabtaSelectedStoryMusicMeta
+);
+    
+
+// ❤️ Rabta Selected Story Music Details Save
+window.rabtaSelectedStoryMusicMeta = {
+  coverUrl: coverUrl || "",
+  musicTitle: musicTitle || "Music",
+  musicArtist: musicArtist || "Artist"
+};
 
     window.rabtaStoryMusicAdded = true;
 
@@ -23519,6 +24537,55 @@ window.rabtaStoryMusicBridge = {
     }
 
     renderPreview();
+
+    // ❤️ Rabta Music Badge Details
+setTimeout(function(){
+
+  const badgeCover =
+    document.getElementById("rabtaMusicBadgeCover");
+
+  const badgeTitle =
+    document.getElementById("rabtaMusicBadgeTitle");
+
+  const badgeArtist =
+    document.getElementById("rabtaMusicBadgeArtist");
+
+  if(badgeCover && coverUrl){
+    badgeCover.src = coverUrl;
+    badgeCover.style.display = "block";
+  }
+
+  if(badgeTitle){
+    badgeTitle.textContent = musicTitle || "Music";
+  }
+
+  if(badgeArtist){
+    badgeArtist.textContent = musicArtist || "Artist";
+  }
+
+}, 400);
+
+  // ❤️ Rabta Cover Render Fix
+setTimeout(function(){
+
+  let musicCover =
+    document.getElementById("rabtaSnapMusicCover");
+
+  if(musicCover && coverUrl){
+
+    musicCover.onload = function(){
+      this.style.display = "block";
+    };
+
+    musicCover.onerror = function(){
+      this.style.display = "none";
+    };
+
+    musicCover.src = coverUrl;
+  }
+
+}, 300);
+    
     // ❤️ Music Trim open: Story Save buttons hide
 let storySaveBar =
   document.getElementById("rabtaStorySaveBar");
@@ -23532,525 +24599,789 @@ if(storySaveBar){
 };
   
 
+  // ❤️ Rabta Music Cover Tap — Reopen Music Panel
+window.rabtaReopenMusicPanel = function(){
 
+  // ❤️ Selected Story Music band karo
+  const selectedAudio =
+    document.getElementById("rabtaSelectedStoryMusic");
+
+  if(selectedAudio){
+    selectedAudio.pause();
+  }
+
+  // ❤️ Trim Editor Music band karo
+  const trimPlayer =
+    document.getElementById("rabtaStoryMusicPlayer");
+
+  if(trimPlayer){
+    trimPlayer.pause();
+  }
+
+  // ❤️ Music Preview band karo
+  if(window.rabtaActiveMusicPreview){
+    window.rabtaActiveMusicPreview.pause();
+  }
+
+  // ❤️ Trim Editor band karo
+  const trimControls =
+    document.getElementById("rabtaMusicTrimControls");
+
+  if(trimControls){
+    trimControls.style.setProperty(
+      "display",
+      "none",
+      "important"
+    );
+  }
+
+  // ❤️ Music Selection Panel kholo
+  const musicPanel =
+    document.getElementById("rabtaMusicFullScreen");
+
+  if(musicPanel){
+    musicPanel.style.display = "flex";
+    musicPanel.style.setProperty(
+      "display",
+      "flex",
+      "important"
+    );
+  }
+
+  window.rabtaMusicPageOpen = true;
+
+  // ❤️ Story Save Buttons hide
+  const saveBar =
+    document.getElementById("rabtaStorySaveBar");
+
+  if(saveBar){
+    saveBar.style.display = "none";
+  }
+
+};
+
+  
+// ❤️ Rabta Snapchat Playback Controls
+
+(function(){
+
+  const player =
+    app.querySelector("#rabtaStoryMusicPlayer");
+
+  const button =
+    app.querySelector("#rabtaSnapPlayPause");
+
+  const time =
+    app.querySelector("#rabtaSnapMusicTime");
+
+  if(!player || !button || !time) return;
+
+  button.onclick = function(){
+
+    if(player.paused){
+      player.play().catch(function(){});
+    }else{
+      player.pause();
+    }
+
+  };
+
+  function update(){
+
+    const seconds =
+      Math.floor(player.currentTime || 0);
+
+    time.textContent =
+      String(Math.floor(seconds / 60)).padStart(2,"0") +
+      ":" +
+      String(seconds % 60).padStart(2,"0");
+
+    button.textContent =
+      player.paused ? "▶" : "Ⅱ";
+
+  }
+
+  player.addEventListener("timeupdate",update);
+  player.addEventListener("play",update);
+  player.addEventListener("pause",update);
+  player.addEventListener("ended",update);
+
+  update();
+
+})();
+
+
+  
+
+  // ❤️ Rabta Snapchat Cover Style Controls
+(function(){
+
+  const cover = app.querySelector("#rabtaSnapMusicCover");
+
+  if(!cover) return;
+
+  app.querySelectorAll("[data-rabta-cover]").forEach(function(btn){
+
+    btn.onclick = function(){
+
+      const type = btn.dataset.rabtaCover;
+
+      cover.style.borderRadius =
+        type === "vinyl" ? "50%" :
+        type === "album" ? "4px" : "12px";
+
+      cover.textContent =
+        type === "vinyl" ? "◉" : "♫";
+
+    };
+
+  });
+
+})();
+
+
+     // ❤️ Rabta Instagram Music Editor Layout Fix
+
+(function(){
+
+  const old =
+    document.getElementById("rabtaSnapMusicLayoutStyle");
+
+  if(old) old.remove();
+
+  const style = document.createElement("style");
+
+  style.id = "rabtaSnapMusicLayoutStyle";
+
+  style.textContent = `
+
+  #rabtaMusicTrimControls{
+    background:transparent !important;
+    display:flex !important;
+    flex-direction:column !important;
+  }
+
+  #rabtaMusicWaveformEditor{
+    position:relative !important;
+    left:auto !important;
+    right:auto !important;
+    top:auto !important;
+    bottom:auto !important;
+    width:100% !important;
+    height:78px !important;
+    margin:0 !important;
+    flex-shrink:0 !important;
+  }
+
+  #rabtaMusicWaveform{
+    position:relative !important;
+    width:100% !important;
+    height:78px !important;
+    overflow:hidden !important;
+    background:transparent !important;
+  }
+
+  #rabtaWaveformBars{
+    background:transparent !important;
+  }
+
+  #rabtaMusicDurationPicker{
+    position:static !important;
+    width:auto !important;
+    height:auto !important;
+    border:0 !important;
+  }
+
+  #rabtaTrimPlayPause{
+    position:static !important;
+    flex-shrink:0 !important;
+  }
+
+  #rabtaMusicProgressTrack{
+    position:relative !important;
+  }
+
+  #rabtaMusicProgressFill{
+  display:none !important;
+}
+
+  `;
+
+  document.head.appendChild(style);
+
+})();
  
-  // ❤️ Rabta Waveform Music Editor — Touch + Preview
+// ❤️ Rabta Waveform Music Editor — Touch Scroll + Real Playback
 
-(function() {
+(function(){
 
-  const player = app.querySelector("#rabtaStoryMusicPlayer");
+  // ❤️ Rabta Previous Music Editor Cleanup
+if(window.rabtaMusicEditorCleanup){
+
+  window.rabtaMusicEditorCleanup();
+
+  window.rabtaMusicEditorCleanup = null;
+
+}
+
+  const app = document.getElementById("rabtaMusicTrimControls") || document;
+
+  const player =
+    app.querySelector("#rabtaStoryMusicPlayer") ||
+    document.getElementById("rabtaStoryMusicPlayer");
+
   const waveform = app.querySelector("#rabtaMusicWaveform");
   const bars = app.querySelector("#rabtaWaveformBars");
   const selection = app.querySelector("#rabtaWaveformSelection");
+
   const playButton = app.querySelector("#rabtaTrimPlayPause");
+  const durationButton = app.querySelector("#rabtaMusicDurationValue");
+
+  const currentLabel = app.querySelector("#rabtaMusicCurrentTime");
+  const totalLabel = app.querySelector("#rabtaMusicTotalTime");
+  const progressFill = app.querySelector("#rabtaMusicProgressFill");
+
   const startLabel = app.querySelector("#rabtaMusicStartLabel");
+  const endLabel = app.querySelector("#rabtaMusicEndLabel");
   const clipLabel = app.querySelector("#rabtaTimelineDuration");
+
   const startSlider = app.querySelector("#rabtaMusicStartSlider");
   const endSlider = app.querySelector("#rabtaMusicEndSlider");
 
-  if (!player || !waveform || !bars || !selection || !playButton) {
-    console.log("❤️ Rabta waveform element missing.");
+  if(!player || !waveform || !bars || !selection){
+    console.log("❤️ Rabta music editor elements missing");
     return;
   }
 
-  let clipDuration = Number(window.rabtaSelectedClipSeconds || 15);
-  let startTime = 0;
   let audioDuration = 60;
-  let dragging = false;
-  let pointerOffset = 0;
-  let previewTimer = null;
+  let clipDuration = Number(window.rabtaSelectedClipSeconds || 15);
+  let startTime = Number(window.rabtaMusicStartTime || 0);
 
-  // ❤️ Waveform bars
-  bars.innerHTML = "";
+  let pixelsPerSecond = 12;
+  let isDragging = false;
+  let dragStartX = 0;
+  let dragStartTime = 0;
+  let pointerMoved = false;
 
-  for (let i = 0; i < 64; i++) {
-    const bar = document.createElement("div");
+  let playbackTimer = null;
 
-    const height = 10 + Math.round(
-      Math.abs(Math.sin(i * 1.73) * Math.cos(i * 0.41)) * 48
-    );
+  function formatTime(seconds){
 
-    bar.style.cssText =
-      "flex:1;min-width:2px;max-width:5px;" +
-      "height:" + height + "px;" +
-      "border-radius:4px;background:#ff80ab;";
+    seconds = Math.max(0, Math.floor(Number(seconds) || 0));
 
-    bars.appendChild(bar);
+    const minutes = Math.floor(seconds / 60);
+    const remaining = seconds % 60;
+
+    return minutes + ":" + String(remaining).padStart(2,"0");
   }
 
-  // ❤️ Update selection
-  function updateWaveform() {
+  function getSelectionWidth(){
 
-    clipDuration = Math.max(
-      1,
-      Math.min(clipDuration, audioDuration)
+    return waveform.clientWidth * 0.68;
+  }
+
+  function updateScale(){
+
+    pixelsPerSecond = getSelectionWidth() / clipDuration;
+
+    pixelsPerSecond = Math.max(1, pixelsPerSecond);
+  }
+
+  function updateWaveform(){
+
+    updateScale();
+
+    const totalWidth = Math.max(
+      waveform.clientWidth,
+      audioDuration * pixelsPerSecond
     );
 
-    startTime = Math.max(
-      0,
-      Math.min(startTime, audioDuration - clipDuration)
-    );
+    bars.style.width = totalWidth + "px";
 
-    selection.style.left =
-      (startTime / audioDuration * 100) + "%";
+    bars.style.transform =
+      "translateX(" + (-startTime * pixelsPerSecond) + "px)";
 
-    selection.style.width =
-      Math.max(5, clipDuration / audioDuration * 100) + "%";
+    selection.style.left = "16%";
+    selection.style.width = "68%";
 
-    if (startLabel) {
-      startLabel.textContent =
-        "Start: " + startTime.toFixed(1) + " seconds";
-    }
+    if(startLabel) startLabel.textContent = formatTime(startTime);
+    if(endLabel) endLabel.textContent = formatTime(startTime + clipDuration);
+    if(clipLabel) clipLabel.textContent = formatTime(clipDuration);
 
-    if (clipLabel) {
-      clipLabel.textContent =
-        "Clip: " + Math.round(clipDuration) + "s";
-    }
+    if(startSlider) startSlider.value = startTime;
+    if(endSlider) endSlider.value = startTime + clipDuration;
 
-    if (startSlider) {
-      startSlider.value = startTime;
-    }
-
-    if (endSlider) {
-      endSlider.value = startTime + clipDuration;
-    }
-
-    // ❤️ Existing Done code ke liye variables sync
-    musicStartTime = startTime;
-    musicDuration = clipDuration;
-    musicEndTime = startTime + clipDuration;
+    window.musicStartTime = startTime;
+    window.musicDuration = clipDuration;
+    window.musicEndTime = startTime + clipDuration;
 
     window.rabtaMusicStartTime = startTime;
     window.rabtaSelectedClipSeconds = clipDuration;
   }
 
-  // ❤️ Actual audio duration
-  function loadDuration() {
+  function createWaveformBars(){
 
-    if (Number.isFinite(player.duration) && player.duration > 0) {
-      audioDuration = player.duration;
+    bars.innerHTML = "";
 
-      clipDuration = Math.min(
-        Number(window.rabtaSelectedClipSeconds || 15),
-        audioDuration
-      );
+    const count = Math.max(100, Math.ceil(audioDuration * 3));
 
-      if (startSlider) {
-        startSlider.max = Math.max(0, audioDuration - clipDuration);
-      }
+    for(let i = 0; i < count; i++){
 
-      if (endSlider) {
-        endSlider.max = audioDuration;
-      }
+      const bar = document.createElement("div");
 
-      updateWaveform();
+      bar.dataset.time =
+  (i / count) * audioDuration;
+      
+      const wave =
+        Math.abs(
+          Math.sin(i * 0.37) *
+          Math.cos(i * 0.13) *
+          Math.sin(i * 0.071)
+        );
+
+      const height = 7 + wave * 42;
+
+      bar.style.cssText = `
+        width:2px;
+        min-width:2px;
+        height:${height}px;
+        border-radius:5px;
+        background:rgba(255,255,255,.85);
+        flex-shrink:0;
+      `;
+
+      bars.appendChild(bar);
     }
-  }
-
-  player.addEventListener("loadedmetadata", loadDuration);
-
-  if (player.readyState >= 1) {
-    loadDuration();
-  }
-
-  updateWaveform();
-
-  // ❤️ Finger se box left-right move karo
-  selection.addEventListener("pointerdown", function(event) {
-
-    dragging = true;
-
-    const boxRect = selection.getBoundingClientRect();
-
-    pointerOffset = event.clientX - boxRect.left;
-
-    try {
-      selection.setPointerCapture(event.pointerId);
-    } catch (error) {}
-
-    event.preventDefault();
-  });
-
-  selection.addEventListener("pointermove", function(event) {
-
-    if (!dragging) return;
-
-    const rect = waveform.getBoundingClientRect();
-
-    if (!rect.width) return;
-
-    const boxWidth = selection.getBoundingClientRect().width;
-
-    let left = event.clientX - rect.left - pointerOffset;
-
-    left = Math.max(0, Math.min(left, rect.width - boxWidth));
-
-    startTime = (left / rect.width) * audioDuration;
 
     updateWaveform();
-
-    event.preventDefault();
-  });
-
-  function stopDragging() {
-  dragging = false;
-
-  // ❤️ Music chal raha hai to naye selected point se turant chalao
-  if (!player.paused) {
-    if (previewTimer) {
-      clearTimeout(previewTimer);
-      previewTimer = null;
-    }
-
-    player.currentTime = startTime;
-
-    rabtaClipEndTime = Math.min(
-      startTime + clipDuration,
-      audioDuration
-    );
-
-    rabtaMusicPlayhead.style.left = "0%";
-
-    if (rabtaPlayheadFrame !== null) {
-      cancelAnimationFrame(rabtaPlayheadFrame);
-      rabtaPlayheadFrame = null;
-    }
-
-    rabtaPlayheadFrame = requestAnimationFrame(
-      rabtaAnimateMusicLine
-    );
-
-    previewTimer = setTimeout(function() {
-      player.pause();
-      player.currentTime = rabtaClipEndTime;
-      playButton.textContent = "▶";
-      rabtaMusicPlayhead.style.left = "100%";
-      previewTimer = null;
-
-      if (rabtaPlayheadFrame !== null) {
-        cancelAnimationFrame(rabtaPlayheadFrame);
-        rabtaPlayheadFrame = null;
-      }
-    }, Math.max(0, rabtaClipEndTime - startTime) * 1000);
   }
+
+  // ❤️ Rabta Instagram Pink Waveform Playback Progress
+
+function updateProgress(){
+
+  if(!player) return;
+
+  const current = Number(player.currentTime || 0);
+
+  if(currentLabel){
+    currentLabel.textContent = formatTime(current);
+  }
+
+  if(totalLabel){
+    totalLabel.textContent = formatTime(audioDuration);
+  }
+
+  const elapsed = Math.max(
+    0,
+    Math.min(clipDuration, current - startTime)
+  );
+
+  const progress = clipDuration > 0
+    ? (elapsed / clipDuration) * 100
+    : 0;
+
+  // ❤️ Pink line: dono handles ke beech progress
+
+const pinkProgress =
+  app.querySelector("#rabtaWaveformPinkProgress");
+
+if(pinkProgress){
+  pinkProgress.style.width = progress + "%";
+}
+  
+  if(progressFill){
+    progressFill.style.width = progress + "%";
+  }
+
+
+
 }
 
-selection.addEventListener("pointerup", stopDragging);
-selection.addEventListener("pointercancel", stopDragging);
+  function stopPlayback(){
 
-  // ❤️ Instagram Style: Selection Box ke andar chalti line
-
-  let rabtaMusicPlayhead =
-    selection.querySelector("#rabtaMusicPlayhead");
-
-  if (!rabtaMusicPlayhead) {
-
-    rabtaMusicPlayhead = document.createElement("div");
-
-    rabtaMusicPlayhead.id = "rabtaMusicPlayhead";
-
-    rabtaMusicPlayhead.style.cssText =
-  "position:absolute;" +
-  "top:0;" +
-  "bottom:0;" +
-  "left:0;" +
-  "width:3px;" +
-  "background:#ffffff;" +
-  "border-radius:3px;" +
-  "box-shadow:0 0 7px rgba(255,255,255,0.9);" +
-  "z-index:10;" +
-  "pointer-events:none;";
-
-    selection.appendChild(rabtaMusicPlayhead);
-  }
-
-  let rabtaPlayheadFrame = null;
-  let rabtaClipEndTime = 0;
-
-  function rabtaAnimateMusicLine() {
-
-    if (player.paused) {
-      rabtaPlayheadFrame = null;
-      return;
+    if(playbackTimer){
+      clearInterval(playbackTimer);
+      playbackTimer = null;
     }
 
-    let elapsed = player.currentTime - startTime;
+    player.pause();
 
-    let progress = Math.max(
-      0,
-      Math.min(1, elapsed / clipDuration)
+    if(playButton){
+  playButton.textContent = "▶";
+}
+
+    updateProgress();
+  }
+
+  // ❤️ Rabta Old Playback Timer Cleanup Register
+window.rabtaMusicEditorCleanup = stopPlayback;
+
+  function startPlayback(){
+
+    stopPlayback();
+
+    const endTime = Math.min(
+      audioDuration,
+      startTime + clipDuration
     );
 
-    rabtaMusicPlayhead.style.left =
-      (progress * 100) + "%";
-
-    if (player.currentTime >= rabtaClipEndTime) {
-
-      player.pause();
-
-      player.currentTime = rabtaClipEndTime;
-
-      playButton.textContent = "▶";
-
-      rabtaMusicPlayhead.style.left = "100%";
-
-      rabtaPlayheadFrame = null;
-
-      return;
-    }
-
-    rabtaPlayheadFrame =
-      requestAnimationFrame(rabtaAnimateMusicLine);
-  }
-
-  // ❤️ Play / Pause selected clip
-  playButton.onclick = async function(event) {
-
-    event.preventDefault();
-    event.stopPropagation();
-
-    if (!player.paused) {
-
-      player.pause();
-
-      if (previewTimer) {
-        clearTimeout(previewTimer);
-        previewTimer = null;
-      }
-
-      if (rabtaPlayheadFrame !== null) {
-        cancelAnimationFrame(rabtaPlayheadFrame);
-        rabtaPlayheadFrame = null;
-      }
-
-      playButton.textContent = "▶";
-      return;
-    }
-
-    try {
-
-      if (previewTimer) {
-        clearTimeout(previewTimer);
-        previewTimer = null;
-      }
-
-      if (rabtaPlayheadFrame !== null) {
-        cancelAnimationFrame(rabtaPlayheadFrame);
-        rabtaPlayheadFrame = null;
-      }
-
-      player.pause();
-
-      rabtaMusicPlayhead.style.left = "0%";
+    try{
 
       player.currentTime = startTime;
 
-      rabtaClipEndTime = Math.min(
-        startTime + clipDuration,
-        audioDuration
-      );
+      const playPromise = player.play();
 
-      await player.play();
+      if(playPromise && playPromise.catch){
+        playPromise.catch(function(){
+          stopPlayback();
+        });
+      }
 
-      playButton.textContent = "❚❚";
+      if(playButton){
+        playButton.textContent = "Ⅱ";
+      }
 
-      rabtaPlayheadFrame =
-        requestAnimationFrame(rabtaAnimateMusicLine);
+      playbackTimer = setInterval(function(){
 
-      previewTimer = setTimeout(function() {
+        updateProgress();
 
-        player.pause();
-
-        player.currentTime = rabtaClipEndTime;
-
-        playButton.textContent = "▶";
-
-        rabtaMusicPlayhead.style.left = "100%";
-
-        previewTimer = null;
-
-        if (rabtaPlayheadFrame !== null) {
-          cancelAnimationFrame(rabtaPlayheadFrame);
-          rabtaPlayheadFrame = null;
+        if(player.currentTime >= endTime){
+          stopPlayback();
         }
 
-      }, Math.max(0, rabtaClipEndTime - startTime) * 1000);
+      }, 100);
 
-    } catch (error) {
+    }catch(error){
 
-      playButton.textContent = "▶";
-
-      console.log("Rabta clip preview error:", error);
-
-      alert("Bhai ❤️ Music play nahi hua. Dobara try karo.");
+      stopPlayback();
+      console.log("Rabta music playback:", error);
 
     }
-  };
+  }
 
-  player.addEventListener("pause", function() {
-    playButton.textContent = "▶";
+  function updateStartTime(value){
+
+    const maxStart = Math.max(0, audioDuration - clipDuration);
+
+    startTime = Math.max(
+      0,
+      Math.min(maxStart, value)
+    );
+
+    updateWaveform();
+    updateProgress();
+
+    if(!player.paused){
+      player.currentTime = startTime;
+    }
+  }
+
+  // ❤️ Waveform Touch / Drag
+
+  waveform.addEventListener("pointerdown", function(event){
+
+    if(event.target.closest("button")) return;
+
+    isDragging = true;
+    pointerMoved = false;
+
+    dragStartX = event.clientX;
+    dragStartTime = startTime;
+
+    waveform.setPointerCapture(event.pointerId);
+
   });
 
-  // ❤️ Rabta VIP Tap Duration Counter — 5 to 30 Seconds
+  waveform.addEventListener("pointermove", function(event){
 
-const durationValue =
-  app.querySelector("#rabtaMusicDurationValue");
+    if(!isDragging) return;
 
-const previewMedia =
-  app.querySelector("#rabtaStoryPreviewMedia");
+    const difference = event.clientX - dragStartX;
 
-// ❤️ Audio aur video ki actual duration ka dhyan rakho
-function rabtaGetMaxMusicDuration() {
-  let maxSeconds = 30;
-
-  if (
-    previewMedia &&
-    previewMedia.tagName === "VIDEO" &&
-    Number.isFinite(previewMedia.duration) &&
-    previewMedia.duration > 0
-  ) {
-    maxSeconds = Math.min(
-      maxSeconds,
-      Math.floor(previewMedia.duration)
-    );
-  }
-
-  if (
-    Number.isFinite(audioDuration) &&
-    audioDuration > 0
-  ) {
-    maxSeconds = Math.min(
-      maxSeconds,
-      Math.floor(audioDuration)
-    );
-  }
-
-  return Math.max(1, maxSeconds);
-}
-
-// ❤️ Selected duration ko update karo
-function rabtaUpdateDurationCounter(seconds) {
-  const maxSeconds = rabtaGetMaxMusicDuration();
-
-  let minimum = Math.min(5, maxSeconds);
-
-  clipDuration = Math.max(
-    minimum,
-    Math.min(maxSeconds, Number(seconds) || 15)
-  );
-
-  startTime = Math.min(
-    startTime,
-    Math.max(0, audioDuration - clipDuration)
-  );
-
-  if (player && !player.paused) {
-    player.pause();
-  }
-
-  if (previewTimer) {
-    clearTimeout(previewTimer);
-    previewTimer = null;
-  }
-
-  if (typeof rabtaPlayheadFrame !== "undefined" &&
-      rabtaPlayheadFrame !== null) {
-    cancelAnimationFrame(rabtaPlayheadFrame);
-    rabtaPlayheadFrame = null;
-  }
-
-  updateWaveform();
-
-  window.rabtaSelectedClipSeconds = clipDuration;
-  window.rabtaMusicStartTime = startTime;
-
-  if (durationValue) {
-    durationValue.textContent =
-      Math.round(clipDuration) + " sec";
-  }
-
-  console.log(
-    "❤️ Rabta selected duration:",
-    clipDuration,
-    "seconds"
-  );
-}
-
-// ❤️ Ginti par tap karne se 1 second badhao
-if (durationValue) {
-  durationValue.onclick = function(event) {
-    event.preventDefault();
-    event.stopPropagation();
-
-    const maxSeconds = rabtaGetMaxMusicDuration();
-    const minimum = Math.min(5, maxSeconds);
-
-    let nextSeconds = Math.round(clipDuration) + 1;
-
-    if (nextSeconds > maxSeconds) {
-      nextSeconds = minimum;
+    if(Math.abs(difference) > 3){
+      pointerMoved = true;
     }
 
-    rabtaUpdateDurationCounter(nextSeconds);
-  };
-}
+    if(pointerMoved){
 
-// ❤️ Video duration load hone par maximum dobara check karo
-if (previewMedia && previewMedia.tagName === "VIDEO") {
-  previewMedia.addEventListener("loadedmetadata", function() {
-    rabtaUpdateDurationCounter(clipDuration);
+      const newStart =
+        dragStartTime - (difference / pixelsPerSecond);
+
+      updateStartTime(newStart);
+    }
+
   });
 
-  previewMedia.addEventListener("durationchange", function() {
-    rabtaUpdateDurationCounter(clipDuration);
-  });
-}
+  waveform.addEventListener("pointerup", function(event){
 
-// ❤️ Audio duration load hone par maximum dobara check karo
-if (player) {
-  player.addEventListener("loadedmetadata", function() {
-    rabtaUpdateDurationCounter(clipDuration);
-  });
-}
+    if(!isDragging) return;
 
-// ❤️ Initial selected duration
-rabtaUpdateDurationCounter(
-  Number(window.rabtaSelectedClipSeconds || 15)
-);
+    const difference = event.clientX - dragStartX;
 
-  // ❤️ Sliders bhi compatible rahenge
-  if (startSlider) {
-    startSlider.oninput = function() {
-      startTime = Number(startSlider.value);
-      updateWaveform();
-    };
-  }
+    if(!pointerMoved){
 
-  if (endSlider) {
-    endSlider.oninput = function() {
-      clipDuration = Math.max(
-        1,
-        Number(endSlider.value) - startTime
+      const rect = waveform.getBoundingClientRect();
+
+      const selectionCenter = rect.width / 2;
+
+      const touchedPosition = event.clientX - rect.left;
+
+      const audioPosition =
+        startTime +
+        ((touchedPosition - selectionCenter) / pixelsPerSecond);
+
+      updateStartTime(
+        audioPosition - (clipDuration / 2)
       );
-      updateWaveform();
+
+    }
+
+    isDragging = false;
+
+  });
+
+  waveform.addEventListener("pointercancel", function(){
+
+    isDragging = false;
+
+  });
+
+  // ❤️ Play / Pause
+
+  if(playButton){
+
+    playButton.onclick = function(){
+
+      if(!player.paused){
+        stopPlayback();
+      }else{
+        startPlayback();
+      }
+
     };
+
   }
 
-    // ❤️ Selected music duration aur start save rakho
-  window.rabtaGetSelectedMusicTrim = function() {
+  // ❤️ Duration Button
+
+  if(durationButton){
+
+    durationButton.onclick = function(){
+
+      const durations = [5,10,15,20,25,30];
+
+      let index = durations.indexOf(clipDuration);
+
+      clipDuration = durations[(index + 1) % durations.length];
+
+      durationButton.textContent = clipDuration;
+
+      startTime = Math.min(
+        startTime,
+        Math.max(0, audioDuration - clipDuration)
+      );
+
+      stopPlayback();
+      updateWaveform();
+      updateProgress();
+
+    };
+
+  }
+
+  // ❤️ Actual Audio Duration
+
+  function setAudioDuration(){
+
+    if(player.duration && isFinite(player.duration)){
+
+      audioDuration = player.duration;
+
+      startTime = Math.min(
+        startTime,
+        Math.max(0, audioDuration - clipDuration)
+      );
+
+      createWaveformBars();
+      updateProgress();
+
+    }
+
+  }
+
+  player.addEventListener("loadedmetadata", setAudioDuration);
+  player.addEventListener("durationchange", setAudioDuration);
+  player.addEventListener("timeupdate", updateProgress);
+
+  player.addEventListener("ended", stopPlayback);
+
+  if(player.readyState >= 1){
+    setAudioDuration();
+  }else{
+    createWaveformBars();
+  }
+
+  player.currentTime = startTime;
+
+if(playButton){
+  playButton.textContent = "Ⅱ";
+}
+
+startPlayback();
+  
+  window.rabtaGetSelectedMusicTrim = function(){
+
     return {
       start: startTime,
       duration: clipDuration,
       end: startTime + clipDuration
     };
+
   };
 
-  // ❤️ Duration buttons ko waveform se connect karo
-window.rabtaSetMusicTrimDuration = function(seconds) {
-  rabtaUpdateDurationCounter(seconds);
-};
+  window.rabtaSetMusicTrimDuration = function(seconds){
 
-  console.log("❤️ Rabta waveform touch editor ready.");
+    clipDuration = Math.max(5, Math.min(30, Number(seconds) || 15));
+
+    if(durationButton){
+      durationButton.textContent = clipDuration;
+    }
+
+    startTime = Math.min(
+      startTime,
+      Math.max(0, audioDuration - clipDuration)
+    );
+
+    stopPlayback();
+    updateWaveform();
+    updateProgress();
+
+  };
+
+  console.log("❤️ Rabta waveform music editor ready.");
+
+})();
+
+  // ❤️ Rabta Story Music Done Button Restore
+
+(function(){
+
+  const doneButton =
+    document.getElementById("rabtaClipDoneButton");
+
+  if(!doneButton) return;
+
+  doneButton.onclick = async function(){
+
+    // ❤️ Background Music Download Complete Hone Ka Wait
+    if(window.rabtaStoryMusicDownloadPromise){
+
+      try{
+        await window.rabtaStoryMusicDownloadPromise;
+      }catch(error){
+        alert("Music load nahi hua. Dobara select karo.");
+        return;
+      }
+
+      window.rabtaStoryMusicDownloadPromise = null;
+    }
+
+    const player =
+      document.getElementById("rabtaStoryMusicPlayer");
+
+    if(!player) return;
+
+    // ❤️ Selected trim details
+    const trim =
+      window.rabtaGetSelectedMusicTrim
+        ? window.rabtaGetSelectedMusicTrim()
+        : null;
+
+    if(!trim) return;
+
+    // ❤️ Save music trim
+    musicStartTime = trim.start;
+    musicDuration = trim.duration;
+    musicEndTime = trim.end;
+
+    window.rabtaMusicStartTime = trim.start;
+    window.rabtaSelectedClipSeconds = trim.duration;
+
+    // ❤️ Stop trim editor playback
+    player.pause();
+
+    // ❤️ Stop old selected music
+    const oldAudio =
+      document.getElementById("rabtaSelectedStoryMusic");
+
+    if(oldAudio){
+      oldAudio.pause();
+      oldAudio.remove();
+    }
+
+    // ❤️ Create selected story music
+    const previewAudio = document.createElement("audio");
+
+    previewAudio.id = "rabtaSelectedStoryMusic";
+    previewAudio.src = musicURL;
+    previewAudio.preload = "auto";
+    previewAudio.style.display = "none";
+
+    document.body.appendChild(previewAudio);
+
+    previewAudio.currentTime = trim.start;
+
+    previewAudio.addEventListener("timeupdate", function(){
+
+      if(previewAudio.currentTime >= trim.end){
+        previewAudio.currentTime = trim.start;
+        previewAudio.play().catch(function(){});
+      }
+
+    });
+
+    previewAudio.play().catch(function(error){
+      console.log("Rabta selected music:", error.message);
+    });
+
+    // ❤️ Close trim editor
+    const trimControls =
+      document.getElementById("rabtaMusicTrimControls");
+
+    if(trimControls){
+  trimControls.style.setProperty(
+    "display",
+    "none",
+    "important"
+  );
+}
+
+    // ❤️ Close music selection panel
+    const musicPanel =
+      document.getElementById("rabtaMusicFullScreen");
+
+    if(musicPanel){
+  musicPanel.style.setProperty(
+    "display",
+    "none",
+    "important"
+  );
+}
+
+    // ❤️ Show Story Save Buttons
+    const saveBar =
+      document.getElementById("rabtaStorySaveBar");
+
+    if(saveBar){
+      saveBar.style.display = "flex";
+    }
+
+    window.rabtaMusicPageOpen = false;
+
+    console.log("❤️ Rabta Story Music Done!");
+
+  };
 
 })();
 
@@ -24446,8 +25777,23 @@ function rabtaCaptureStoryTextStickers() {
 
   return savedTexts;
 }
-  
+
   app.querySelector("#rabtaPublicStorySave").onclick = async function(){
+  
+// ❤️ Rabta: Editor Music Turant Band
+const editorMusic =
+  document.getElementById("rabtaSelectedStoryMusic");
+
+if(editorMusic){
+  editorMusic.pause();
+  editorMusic.currentTime = 0;
+}
+
+// ❤️ Editor ke andar chalne wale audio band
+app.querySelectorAll("audio").forEach(function(audio){
+  audio.pause();
+  audio.currentTime = 0;
+});
 
 let closeButton = app.querySelector("#rabtaStorySave");
 
@@ -24476,6 +25822,29 @@ musicName: musicFile ? musicFile.name : "",
 musicId: ""
 };
 
+  // ❤️ Rabta Story Music Badge Details
+if(window.rabtaSelectedStoryMusicMeta){
+  newStory.musicCoverUrl =
+    window.rabtaSelectedStoryMusicMeta.coverUrl;
+
+  newStory.musicTitle =
+    window.rabtaSelectedStoryMusicMeta.musicTitle;
+
+  newStory.musicArtist =
+    window.rabtaSelectedStoryMusicMeta.musicArtist;
+}
+
+  // ❤️ Rabta Public Story: Selected Badge Style Save
+newStory.musicBadgeStyle =
+  window.rabtaSelectedStoryMusicBadgeStyle || "none";
+
+  // ❤️ Rabta Story Music Badge Position
+newStory.musicBadgePosition =
+  window.rabtaStoryMusicBadgePosition || {
+    left: 50,
+    top: 50
+  };
+  
 // ❤️ Rabta: Selected Music Duration Save + Firebase Music Upload
   
 if (musicFile) {
@@ -24496,9 +25865,9 @@ if (musicFile) {
 
   
   // ❤️ Music ko Firebase Storage par upload karo
-  if (typeof window.rabtaUploadStoryMedia !== "function") {
-    throw new Error("Firebase music upload function nahi mili.");
-  }
+if (typeof window.rabtaUploadMediaToCloudinary !== "function") {
+  throw new Error("Cloudinary music upload function nahi mili.");
+}
 
   let musicUploadResult;
 
@@ -24609,9 +25978,9 @@ console.log(
   // ❤️ Rabta Public Story ko Firebase mein save karo
 if (newStory.audience === "public") {
 
-  if (typeof window.rabtaSaveStoryToFirebase !== "function") {
-    throw new Error("Firebase Story Save function nahi mili.");
-  }
+if (typeof window.rabtaSaveStoryToFirebase !== "function") {
+  throw new Error("Firebase Story Save function nahi mili.");
+}
 
   // ❤️ Music URL aur duration story ke saath save honge
   const firebaseStoryData = {
@@ -24715,6 +26084,21 @@ if(rabtaRetakeButton){
 app.querySelector("#rabtaStorySave").onclick =
 async function(){
 
+// ❤️ Rabta: Editor Music Turant Band
+const editorMusic =
+  document.getElementById("rabtaSelectedStoryMusic");
+
+if(editorMusic){
+  editorMusic.pause();
+  editorMusic.currentTime = 0;
+}
+
+// ❤️ Editor ke andar chalne wale audio band
+app.querySelectorAll("audio").forEach(function(audio){
+  audio.pause();
+  audio.currentTime = 0;
+});
+
 let saveButton =
 app.querySelector("#rabtaStorySave");
 
@@ -24737,9 +26121,36 @@ closeFriends:
   await window.rabtaLoadCloseFriendsFromFirebase()
 };
 
+  // ❤️ Rabta Close Friends Music Badge Details
+if(window.rabtaSelectedStoryMusicMeta){
+  newStory.musicCoverUrl =
+    window.rabtaSelectedStoryMusicMeta.coverUrl;
+
+  newStory.musicTitle =
+    window.rabtaSelectedStoryMusicMeta.musicTitle;
+
+  newStory.musicArtist =
+    window.rabtaSelectedStoryMusicMeta.musicArtist;
+}
+
+  // ❤️ Rabta Close Friends: Selected Badge Style Save
+newStory.musicBadgeStyle =
+  window.rabtaSelectedStoryMusicBadgeStyle || "none";
+
+  // ❤️ Rabta Close Friends Badge Position
+newStory.musicBadgePosition =
+  window.rabtaStoryMusicBadgePosition || {
+    left: 50,
+    top: 50
+  };
+  
   // ❤️ Rabta Close Friends Music → Cloudinary
 
 if(musicFile){
+
+  if (typeof window.rabtaUploadMediaToCloudinary !== "function") {
+  throw new Error("Cloudinary music upload function nahi mili.");
+  }
 
   let selectedMusicDuration = Math.max(
     1,
@@ -25869,9 +27280,9 @@ inset:0;
 width:100%;
 height:100%;
 height:100dvh;
-padding:8px;
-padding-top:calc(env(safe-area-inset-top, 0px) + 8px);
-padding-bottom:calc(env(safe-area-inset-bottom, 0px) + 8px);
+padding:0;
+padding-top:0;
+padding-bottom:0;
 box-sizing:border-box;
 background:#1b1016;
 border-radius:0;
@@ -25885,11 +27296,17 @@ z-index:99999;
 ">
 
 <div style="
+position:absolute;
+top:calc(env(safe-area-inset-top, 0px) + 8px);
+left:8px;
+right:8px;
 display:flex;
 align-items:center;
 justify-content:space-between;
 gap:8px;
-margin-bottom:12px;
+margin:0;
+z-index:100;
+
 ">
 
            <!-- ❤️ Rabta My Story — Public Story Style Header -->
@@ -25996,16 +27413,6 @@ ${myStoryAvatarHTML}
 
 <!-- 🎵 Rabta My Story Hidden Music Player -->
 
-${storyMusicURL ? `
-<audio
-  id="rabtaMyStoryAudio"
-  src="${storyMusicURL}"
-  autoplay
-  preload="auto"
-  onloadedmetadata="this.currentTime = ${storyMusicStart};"
-  style="display:none;"
-></audio>
-` : ""}
 
 <!-- ⋮ Story Menu -->
 <button
@@ -26029,9 +27436,15 @@ line-height:1;
 </div>
 
 <div style="
+position:absolute;
+top:calc(env(safe-area-inset-top, 0px) + 4px);
+left:8px;
+right:8px;
 display:flex;
 gap:4px;
-margin-bottom:12px;
+margin:0;
+z-index:150;
+
 ">
 ${stories.map((s,i)=>`
 <div style="
@@ -26045,11 +27458,46 @@ background:${i <= currentIndex ? "#ff4081" : "#777"};
 
 
 <!-- ❤️ Rabta Story Media + Saved GIF Stickers -->
-     <div style="
-position:relative;
-flex:1;
+
+    <!-- ❤️ Rabta Story Loading -->
+<div
+  id="rabtaMyStoryLoading"
+  style="
+    position:absolute;
+    inset:0;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    flex-direction:column;
+    gap:12px;
+    background:#000;
+    color:white;
+    z-index:50;
+  "
+>
+  <div style="
+    width:36px;
+    height:36px;
+    border:3px solid rgba(255,255,255,0.25);
+    border-top-color:#ff4081;
+    border-radius:50%;
+    animation:rabtaStorySpin 0.8s linear infinite;
+  "></div>
+
+  <span style="font-size:13px;">
+    Loading Story...
+  </span>
+</div>
+     
+  <div style="
+position:absolute;
+top:0;
+left:0;
+right:0;
+bottom:72px;
+width:auto;
+height:auto;
 min-height:0;
-width:100%;
 display:flex;
 align-items:center;
 justify-content:center;
@@ -26057,10 +27505,12 @@ overflow:hidden;
 border-radius:0;
 background:#000;
 overscroll-behavior:none;
+box-sizing:border-box;
 ">
 
 ${story.type === "video" ? `
 <video
+id="rabtaMyStoryMedia"
 src="${storyMediaURL}"
 autoplay
 playsinline
@@ -26079,6 +27529,7 @@ Tumhara browser video support nahi karta.
 </video>
 ` : `
 <img
+id="rabtaMyStoryMedia"
 src="${storyMediaURL}"
 style="
 display:block;
@@ -26140,12 +27591,151 @@ ${(Array.isArray(story.textStickers) ? story.textStickers : []).map(function(txt
   `;
 }).join("")}
 
+    <!-- ❤️ Rabta My Story: Exact Selected Music Badge -->
+${storyMusicURL ? (() => {
+
+  const badgeStyle = story.musicBadgeStyle || "small";
+
+  if (badgeStyle === "none") return "";
+
+  const badgePosition = story.musicBadgePosition || {
+    left: 50,
+    top: 50
+  };
+
+  let badgeCSS = "";
+
+  // ❤️ SMALL BADGE
+  if (badgeStyle === "small") {
+    badgeCSS = `
+      display:flex;
+      flex-direction:row;
+      align-items:center;
+      gap:10px;
+      min-width:190px;
+      max-width:260px;
+      padding:10px 14px;
+      border-radius:14px;
+    `;
+  }
+
+  // ❤️ BIG CARD BADGE
+  if (badgeStyle === "big") {
+    badgeCSS = `
+      display:flex;
+      flex-direction:column;
+      align-items:center;
+      gap:10px;
+      width:230px;
+      min-width:230px;
+      max-width:230px;
+      padding:14px;
+      border-radius:18px;
+      text-align:center;
+    `;
+  }
+
+  // ❤️ DISC BADGE
+  if (badgeStyle === "disc") {
+    badgeCSS = `
+      display:flex;
+      flex-direction:row;
+      align-items:center;
+      gap:14px;
+      width:260px;
+      min-width:260px;
+      max-width:260px;
+      padding:12px;
+      border-radius:18px;
+    `;
+  }
+
+  const coverCSS =
+    badgeStyle === "big"
+      ? "width:200px;height:150px;border-radius:12px;"
+      : badgeStyle === "disc"
+      ? "width:64px;height:64px;border-radius:50%;animation:rabtaMusicDiscRotate 4s linear infinite;"
+      : "width:48px;height:48px;border-radius:8px;";
+
+  return `
+  <div style="
+    position:absolute;
+    left:${Math.max(5, Math.min(95, Number(badgePosition.left) || 50))}%;
+    top:${Math.max(5, Math.min(95, Number(badgePosition.top) || 50))}%;
+    transform:translate(-50%,-50%);
+    ${badgeCSS}
+    box-sizing:border-box;
+    background:rgba(25,15,22,0.88);
+    color:white;
+    z-index:20;
+    pointer-events:none;
+  ">
+
+    <img
+      src="${story.musicCoverUrl || ""}"
+      style="
+        ${coverCSS}
+        flex-shrink:0;
+        object-fit:cover;
+      ">
+
+    <div style="
+      min-width:0;
+      flex:1;
+      display:flex;
+      flex-direction:column;
+      gap:4px;
+      ${badgeStyle === "big" ? "width:100%;text-align:center;" : ""}
+    ">
+
+      <div style="
+        font-size:14px;
+        font-weight:700;
+        overflow:hidden;
+        white-space:nowrap;
+        text-overflow:ellipsis;
+      ">
+        ${story.musicTitle || story.musicName || "Music"}
+      </div>
+
+      <div style="
+        font-size:12px;
+        opacity:.8;
+        overflow:hidden;
+        white-space:nowrap;
+        text-overflow:ellipsis;
+      ">
+        ${story.musicArtist || "Artist"}
+      </div>
+
+    </div>
+  </div>
+  `;
+
+})() : ""}
+
+
 </div>
+
+  <!-- ❤️ Rabta My Story Music Player -->
+<audio
+  id="rabtaMyStoryAudio"
+  src="${story.musicUrl || ""}"
+  autoplay
+  loop
+  preload="auto"
+  style="display:none;"
+></audio>
 
 
             <!-- ❤️ Rabta My Story — 4 Small Action Buttons -->
 
 <div style="
+position:absolute;
+left:0;
+right:0;
+bottom:0;
+z-index:200;
 display:flex;
 align-items:center;
 justify-content:space-around;
@@ -26262,15 +27852,109 @@ padding:3px 0;
 </div>
 
 
+
+<style>
+
+@keyframes rabtaMusicDiscRotate {
+  from {
+    transform:rotate(0deg);
+  }
+  to {
+    transform:rotate(360deg);
+  }
+}
+
+@keyframes rabtaStorySpin {
+  from {
+    transform:rotate(0deg);
+  }
+  to {
+    transform:rotate(360deg);
+  }
+}
+</style>
+  
 </div>
 `;
 
+
+
   // ❤️ Rabta My Story: Tap + Swipe Navigation
 
+  // ❤️ Rabta My Story Loading Controller
+const rabtaLoading = app.querySelector("#rabtaMyStoryLoading");
+
+const rabtaStoryMedia =
+  app.querySelector("#rabtaMyStoryMedia");
+
+function rabtaHideStoryLoading() {
+  if (rabtaLoading) {
+    rabtaLoading.style.display = "none";
+  }
+}
+
+if (rabtaStoryMedia) {
+
+  rabtaStoryMedia.addEventListener(
+    "loadeddata",
+    rabtaHideStoryLoading,
+    { once: true }
+  );
+
+  rabtaStoryMedia.addEventListener(
+    "load",
+    rabtaHideStoryLoading,
+    { once: true }
+  );
+
+  rabtaStoryMedia.addEventListener(
+    "error",
+    function() {
+      if (rabtaLoading) {
+        rabtaLoading.innerHTML =
+          '<span style="color:white;">Story load nahi hui. Network check karo.</span>';
+      }
+    }
+  );
+
+  if (
+    rabtaStoryMedia.tagName === "IMG" &&
+    rabtaStoryMedia.complete &&
+    rabtaStoryMedia.naturalWidth > 0
+  ) {
+    rabtaHideStoryLoading();
+  }
+
+  if (
+    rabtaStoryMedia.tagName === "VIDEO" &&
+    rabtaStoryMedia.readyState >= 2
+  ) {
+    rabtaHideStoryLoading();
+  }
+
+  }
 
   // ❤️ Rabta My Story: Video aur Song Sync
 const myStoryVideo = app.querySelector("video");
-const myStoryAudio = app.querySelector("audio");
+const myStoryAudio =
+  app.querySelector("#rabtaMyStoryAudio");
+
+  // ❤️ Rabta: Previous Story Music Cleanup
+if (window.rabtaPreviousStoryAudio) {
+  window.rabtaPreviousStoryAudio.pause();
+  window.rabtaPreviousStoryAudio.currentTime = 0;
+}
+
+// ❤️ Current Story Audio Save
+if (myStoryAudio) {
+  window.rabtaPreviousStoryAudio = myStoryAudio;
+
+  myStoryAudio.volume = 1;
+
+  myStoryAudio.play().catch(function(error) {
+    console.log("Rabta Story Music Autoplay:", error.message);
+  });
+}
 
 if (myStoryVideo) {
 
@@ -27361,6 +29045,15 @@ window.rabtaCloseStorySettings = function(){
 
   const currentApp = document.getElementById("app");
 
+  // ❤️ Rabta Close Friends Icon Status
+
+const selectedCloseFriends = document.querySelectorAll(
+  "#rabtaCloseFriendsList input[type='checkbox']:checked"
+).length;
+
+window.rabtaCloseFriendsActive =
+  selectedCloseFriends > 0;
+  
   if(
     window.rabtaStorySettingsReturnNodes &&
     window.rabtaStorySettingsReturnNodes.hasChildNodes()
@@ -27435,6 +29128,28 @@ if(window.rabtaStorySettingsPausedStory){
   }, 150);
 
 }
+
+// ❤️ Rabta Close Friends Both Icons Update
+
+const closeFriendsIcons = document.querySelectorAll(
+  "#rabtaCloseFriendsIcon, #rabtaStorySettingsIcon"
+);
+
+closeFriendsIcons.forEach(function(icon){
+
+  if(window.rabtaCloseFriendsActive){
+
+    icon.setAttribute("fill","#ff69b4");
+    icon.setAttribute("stroke","#ff69b4");
+
+  }else{
+
+    icon.setAttribute("fill","none");
+    icon.setAttribute("stroke","#ff4081");
+
+  }
+
+});
   
 };
   
@@ -27461,13 +29176,13 @@ if(window.rabtaStorySettingsPausedStory){
             height:42px;
             border:0;
             border-radius:50%;
-            background:white;
+            background:transparent;
             font-size:22px;
           ">
-          ←
+          <--
         </button>
 
-        <h2 style="color:#ff1744;margin:0;">
+        <h2 style="color:#24101c;margin:0;">
           Story Settings
         </h2>
 
@@ -27482,18 +29197,18 @@ if(window.rabtaStorySettingsPausedStory){
           padding:15px;
           border:0;
           border-radius:16px;
-          background:white;
-          color:#ff1744;
+          background:transparent;
+          color:#24101c;
           font-size:17px;
           font-weight:bold;
           text-align:left;
         ">
-        🙈 Hide Story
+        🙈 Hide User
       </button>
 
       <div style="
         text-align:center;
-        color:#ff1744;
+        color:#24101c;
         font-weight:bold;
         margin:8px 0 14px;
       ">
@@ -27559,18 +29274,33 @@ if(window.rabtaStorySettingsPausedStory){
           padding:15px;
           border:0;
           border-radius:16px;
-          background:white;
-color:#ff1744;
+          background:transparent;
+color:#24101c;
           font-size:17px;
           font-weight:bold;
           text-align:left;
         ">
-        🫂 Close Friends
+      <svg
+viewBox="0 0 24 24"
+width="23"
+height="23"
+fill="${closeFriends.length > 0 ? '#ff69b4' : 'none'}"
+stroke="${closeFriends.length > 0 ? '#ff69b4' : '#ff4081'}"
+stroke-width="1.8"
+stroke-linecap="round"
+stroke-linejoin="round"
+style="vertical-align:middle;margin-right:7px;">
+  <path d="M16 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/>
+  <circle cx="10" cy="7" r="4"/>
+  <path d="M20 21v-2a4 4 0 0 0-3-3.87"/>
+  <path d="M16 3.13a4 4 0 0 1 0 7.75"/>
+</svg>
+Close Friends
       </button>
 
       <div style="
         text-align:center;
-        color:#ff1744;
+        color:#24101c;
         font-weight:bold;
         margin:8px 0 14px;
       ">
@@ -27617,7 +29347,7 @@ color:#ff1744;
               style="
                 width:22px;
                 height:22px;
-                accent-color:#ff1744;
+                accent-color:#24101c;
               ">
 
           </label>
@@ -27635,14 +29365,14 @@ ${
     <div style="
       margin-top:20px;
       padding:16px;
-      background:white;
+      background:transparent;
       border-radius:16px;
     ">
 
       <div style="
         font-size:17px;
         font-weight:bold;
-        color:#ff1744;
+        color:#24101c;
         margin-bottom:6px;
       ">
         🔒 Private Account — Story Visibility
@@ -27667,7 +29397,7 @@ ${
           name="rabtaPrivateStoryVisibility"
           value="confirmFriend"
           ${privateStoryVisibilityMode === "confirmFriend" ? "checked" : ""}
-          style="accent-color:#ff1744;width:19px;height:19px;"
+          style="accent-color:#24101c;width:19px;height:19px;"
         >
         <span>
           <b>Confirm Friend</b>
@@ -27688,7 +29418,7 @@ ${
           name="rabtaPrivateStoryVisibility"
           value="addedYou"
           ${privateStoryVisibilityMode === "addedYou" ? "checked" : ""}
-          style="accent-color:#ff1744;width:19px;height:19px;"
+          style="accent-color:#24101c;width:19px;height:19px;"
         >
         <span>
           <b>Added You</b>
@@ -27709,7 +29439,7 @@ ${
           name="rabtaPrivateStoryVisibility"
           value="added"
           ${privateStoryVisibilityMode === "added" ? "checked" : ""}
-          style="accent-color:#ff1744;width:19px;height:19px;"
+          style="accent-color:#24101c;width:19px;height:19px;"
         >
         <span>
           <b>Added</b>
@@ -27729,14 +29459,14 @@ ${
       <div style="
         margin-top:20px;
         padding:16px;
-        background:white;
+        background:transparent;
         border-radius:16px;
       ">
 
         <div style="
           font-size:17px;
           font-weight:bold;
-          color:#ff1744;
+          color:#24101c;
           margin-bottom:12px;
         ">
           Who Can Reply?
@@ -27782,7 +29512,7 @@ ${
 
   <div style="
     font-weight:bold;
-    color:#ff1744;
+    color:#24101c;
     margin-bottom:10px;
   ">
     Select People Who Can Reply
@@ -27820,7 +29550,7 @@ ${
           style="
             width:21px;
             height:21px;
-            accent-color:#ff1744;
+            accent-color:#24101c;
           "
         >
 
@@ -27841,8 +29571,8 @@ ${
           margin-top:24px;
           border:0;
           border-radius:25px;
-          background:#ff1744;
-          color:white;
+          background:white;
+          color:#24101c;
           font-weight:bold;
           font-size:16px;
         ">
@@ -32026,6 +33756,58 @@ await Promise.all(
 
       return;
     }
+
+  // ❤️ Rabta Avatar Function - Early Definition
+
+window.rabtaGetAvatarDataURL = function(name, uid){
+
+  const colors = [
+    "#FFD700",
+    "#FF69B4",
+    "#2196F3",
+    "#FFFFFF",
+    "#FF1744",
+    "#9C27B0",
+    "#00C853",
+    "#FF9800"
+  ];
+
+  uid = String(uid || "rabta-user");
+
+  let hash = 0;
+
+  for(let i = 0; i < uid.length; i++){
+    hash = ((hash << 5) - hash) + uid.charCodeAt(i);
+    hash |= 0;
+  }
+
+  const color = colors[Math.abs(hash) % colors.length];
+
+  const initial = String(name || "R")
+    .trim()
+    .charAt(0)
+    .toUpperCase();
+
+  const textColor =
+    color === "#FFFFFF" || color === "#FFD700"
+      ? "#333333"
+      : "#FFFFFF";
+
+  const svg = `
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+      <circle cx="100" cy="100" r="100" fill="${color}"/>
+      <text x="100" y="125"
+        text-anchor="middle"
+        font-size="105"
+        font-weight="bold"
+        fill="${textColor}"
+        font-family="Arial">${initial}</text>
+    </svg>
+  `;
+
+  return "data:image/svg+xml;charset=UTF-8," +
+    encodeURIComponent(svg);
+};
 
 // ❤️ Rabta Find Friends Cards
 const cloudHTML = cloudResults.map(function(p){
@@ -45652,7 +47434,7 @@ if(item.musicUrl){
 
 }
 
-  
+
 moreBox.onclick = function(event){
 
   event.stopPropagation();
@@ -46332,6 +48114,7 @@ border-radius:14px;
 
   </div>
 
+  
 <!-- ❤️ Rabta Fixed Music Categories -->
 <div id="rabtaMusicCategories" style="
   display:grid;
@@ -46375,7 +48158,7 @@ border-radius:14px;
 
 </div>
 
-  
+
   <!-- ❤️ Song Results -->
 
   <div
@@ -46459,9 +48242,66 @@ window.rabtaInitSharedMusicSearch = function(musicPanel){
   // ❤️ Jamendo Search
   searchButton.onclick = async function(){
 
+  // ❤️ Rabta Music Loading Animation
+results.innerHTML = `
+<div style="
+display:flex;
+flex-direction:column;
+align-items:center;
+justify-content:center;
+padding:45px 10px;
+gap:12px;
+color:#222;
+">
+<div style="
+width:30px;
+height:30px;
+border:3px solid #eeeeee;
+border-top:3px solid #ff4081;
+border-radius:50%;
+animation:rabtaMusicSpin 0.8s linear infinite;
+"></div>
+
+<div style="font-size:13px;font-weight:600;">
+🎵 Songs load ho rahe hain...
+</div>
+</div>
+`;
+
     const query = searchInput.value.trim();
 
     window.rabtaLastMusicSearchQuery = query;
+
+  // ❤️ Rabta For You — Save User Music Preference
+
+if(query && window.rabtaAuth.currentUser){
+
+  try{
+
+    const user = window.rabtaAuth.currentUser;
+
+    const preferenceRef = window.rabtaDoc(
+      window.rabtaDB,
+      "users",
+      user.uid,
+      "musicPreferences",
+      "discovery"
+    );
+
+    await setDoc(preferenceRef,{
+
+      lastSearchQuery: query,
+      updatedAt: new Date().toISOString()
+
+    },{merge:true});
+
+  }catch(error){
+
+    console.log("Rabta Music Preference Error:",error);
+
+  }
+
+}
 
     searchButton.disabled = true;
     searchButton.textContent = "Searching...";
@@ -46470,58 +48310,107 @@ window.rabtaInitSharedMusicSearch = function(musicPanel){
 
     try{
 
-    // ❤️ Rabta Audius Music Search
+  // ❤️ Rabta Music — Category Wise Songs + Firebase Saved
 
 const categoryTags = {
-  popular: "pop",
-  bollywood: "bollywood",
-  punjabi: "punjabi",
-  haryanvi: "haryanvi",
-  bhojpuri: "bhojpuri"
+  popular: "pop"
 };
 
 const selectedCategory =
   window.rabtaSelectedMusicCategory || "popular";
 
-const searchTerm =
-  query || categoryTags[selectedCategory] || "pop";
+let tracks = [];
 
-const apiURL =
-  "https://api.audius.co/v1/tracks/search" +
-  "?query=" + encodeURIComponent(searchTerm) +
-  "&limit=10";
+// ❤️ SAVED — Firebase Only
+if(selectedCategory === "saved"){
 
-const response = await fetch(apiURL);
+  const user = window.rabtaAuth.currentUser;
 
-if(!response.ok){
-  throw new Error("Audius service error: " + response.status);
+  if(!user){
+    results.textContent = "Pehle Rabta account mein login karo ❤️";
+    return;
+  }
+
+  const savedMusicRef = collection(
+    window.rabtaDB,
+    "users",
+    user.uid,
+    "savedMusic"
+  );
+
+  const savedSnapshot = await getDocs(savedMusicRef);
+
+  tracks = savedSnapshot.docs.map(function(songDoc){
+
+    const song = songDoc.data();
+
+    return {
+      id: song.musicId || songDoc.id,
+      name: song.name || "Unknown Song",
+      artist_name: song.artist || "Unknown Artist",
+      image: song.image || song.album_image || "",
+      album_image: song.album_image || song.image || "",
+      audio: song.audio || ""
+    };
+
+  });
+
+  // ❤️ Saved Songs Search Filter
+  if(query){
+
+    const searchText = query.toLowerCase();
+
+    tracks = tracks.filter(function(track){
+
+      return (
+        track.name.toLowerCase().includes(searchText) ||
+        track.artist_name.toLowerCase().includes(searchText)
+      );
+
+    });
+
+  }
+
+}else{
+
+  // ❤️ Mixed Music Search
+  const searchTerm = query || "pop";
+
+  const apiURL =
+    "https://api.audius.co/v1/tracks/search" +
+    "?query=" + encodeURIComponent(searchTerm) +
+    "&limit=50";
+
+  const response = await fetch(apiURL);
+
+  if(!response.ok){
+    throw new Error("Audius service error: " + response.status);
+  }
+
+  const data = await response.json();
+
+  tracks = (data.data || []).map(function(item){
+
+    return {
+      id: item.id,
+      name: item.title || "Unknown Song",
+      artist_name: item.user?.name || "Unknown Artist",
+      image:
+        item.artwork?.["150x150"] ||
+        item.artwork?.["480x480"] ||
+        "",
+      audio:
+        "https://api.audius.co/v1/tracks/" +
+        encodeURIComponent(item.id) +
+        "/stream?app_name=rabta",
+      album_image: item.artwork?.["480x480"] || ""
+    };
+
+  });
+
 }
 
-const data = await response.json();
-
-console.log("❤️ Rabta Audius Response:", data);
-
-const tracks = (data.data || []).map(function(item){
-
-  return {
-    id: item.id,
-    name: item.title || "Unknown Song",
-    artist_name: item.user?.name || "Unknown Artist",
-    image:
-      item.artwork?.["150x150"] ||
-      item.artwork?.["480x480"] ||
-      "",
-    audio:
-      "https://api.audius.co/v1/tracks/" +
-      encodeURIComponent(item.id) +
-      "/stream?app_name=rabta",
-    album_image:
-      item.artwork?.["480x480"] || ""
-  };
-
-});
-
-console.log("❤️ Rabta Audius Songs:", tracks.length);
+console.log("❤️ Rabta Category Songs:", selectedCategory, tracks.length);
 
     // ❤️ Rabta Audius Results Display
 
@@ -46544,15 +48433,16 @@ tracks.forEach(function(track){
   display:flex;
   flex-direction:row;
   align-items:center;
-  gap:7px;
+  gap:11px;
   width:100%;
-  padding:7px;
-  margin:7px 0;
-  background:#301522;
-  border:1px solid rgba(255,128,171,0.22);
-  border-radius:12px;
+  padding:9px 4px;
+  margin:5px 0;
+  background:transparent;
+  border:0;
+  border-radius:0;
+  box-shadow:none;
   box-sizing:border-box;
-  min-height:52px;
+  min-height:58px;
   overflow:hidden;
 `;
 
@@ -46591,7 +48481,7 @@ tracks.forEach(function(track){
   title.textContent = track.name || "Unknown Song";
 
   title.style.cssText = `
-  color:white;
+  color:#000000;
   font-size:11px;
   font-weight:700;
   margin-bottom:3px;
@@ -46606,7 +48496,7 @@ tracks.forEach(function(track){
     track.artist_name || "Unknown Artist";
 
   artist.style.cssText = `
-  color:#ffc1d7;
+  color:#000000;
   font-size:9px;
   margin-top:2px;
   white-space:nowrap;
@@ -46619,44 +48509,580 @@ tracks.forEach(function(track){
 
   card.appendChild(details);
 
-  // ❤️ Rabta Fast Music Preview Loading
-let audio = document.createElement("audio");
+  // ❤️ Rabta Music Card — Tap to Play + Action Overlay
 
-audio.src = track.audio || "";
-audio.preload = "auto";
-audio.load();
+  let musicOverlay = null;
 
-  const playButton = document.createElement("button");
+  card.style.position = "relative";
+  card.style.cursor = "pointer";
 
-  playButton.type = "button";
-  playButton.textContent = "▶";
+  // ❤️ Audio Preview
+  let audio = document.createElement("audio");
+  audio.src = track.audio || "";
+  audio.preload = "none";
 
-  playButton.style.cssText = `
-  width:32px;
-  height:32px;
-  min-width:32px;
-  max-width:32px;
-  flex-shrink:0;
-  padding:0;
+  card.appendChild(audio);
+
+
+  // ❤️ Rabta Fixed Bottom Music Panel
+
+card.style.cursor = "pointer";
+
+function rabtaShowFloatingMusicPanel(){
+
+  // Purana panel hatao
+  const oldPanel =
+    document.getElementById("rabtaFloatingMusicPanel");
+
+  if(oldPanel){
+    oldPanel.remove();
+  }
+
+  // ❤️ Naya Fixed Panel
+  const panel = document.createElement("div");
+
+  panel.id = "rabtaFloatingMusicPanel";
+
+  panel.style.cssText = `
+    position:fixed;
+    left:0;
+right:0;
+    bottom:calc(12px + env(safe-area-inset-bottom));
+    z-index:1000010;
+    display:flex;
+    align-items:center;
+    gap:10px;
+    padding:12px 30px 12px 12px;
+    background:white;
+border:none;
+border-radius:0;
+box-shadow:none;
+    box-sizing:border-box;
+    width:auto;
+    max-width:480px;
+    margin:auto;
+  `;
+
+  // ❤️ Song Cover
+  const coverImage = document.createElement("img");
+
+  coverImage.src =
+    track.album_image || track.image || "";
+
+  coverImage.style.cssText = `
+    width:48px;
+    height:48px;
+    min-width:48px;
+    border-radius:9px;
+    object-fit:cover;
+    background:#54213b;
+  `;
+
+  // ❤️ Song Details
+  const details = document.createElement("div");
+
+  details.style.cssText = `
+    flex:1;
+    min-width:0;
+    overflow:hidden;
+  `;
+
+  const songName = document.createElement("div");
+
+  songName.textContent = track.name || "Unknown Song";
+
+  songName.style.cssText = `
+    color:#000000;
+    font-size:12px;
+    font-weight:bold;
+    white-space:nowrap;
+    overflow:hidden;
+    text-overflow:ellipsis;
+  `;
+
+  const artistName = document.createElement("div");
+
+  artistName.textContent =
+    track.artist_name || "Unknown Artist";
+
+  artistName.style.cssText = `
+    color:#000000;
+    font-size:10px;
+    margin-top:4px;
+    white-space:nowrap;
+    overflow:hidden;
+    text-overflow:ellipsis;
+  `;
+
+  details.appendChild(songName);
+  details.appendChild(artistName);
+
+  // ❤️ Action Button Creator
+  function createButton(label){
+
+    const button = document.createElement("button");
+
+    button.type = "button";
+    button.textContent = label;
+
+    button.style.cssText = `
+      border:0;
+      background:transparent;
+      color:white;
+      font-size:12px;
+      font-weight:bold;
+      padding:7px 4px;
+      white-space:nowrap;
+    `;
+
+    return button;
+  }
+
+  // ❤️ RABTA BLACK MUSIC SELECT BUTTON
+
+const selectButton = createButton("");
+
+selectButton.type = "button";
+
+selectButton.innerHTML = `
+  <svg width="30" height="30" viewBox="0 0 32 32"
+    fill="none" xmlns="http://www.w3.org/2000/svg">
+
+    <circle class="rabtaSelectCircle"
+      cx="16" cy="16" r="13"
+      stroke="#000"
+      stroke-width="2"
+      stroke-dasharray="65 17"
+      stroke-linecap="round"/>
+
+    <path class="rabtaSelectArrow"
+      d="M7 16H25M18 9L25 16L18 23"
+      stroke="#000"
+      stroke-width="2.3"
+      stroke-linecap="round"
+      stroke-linejoin="round"/>
+
+  </svg>
+`;
+
+selectButton.style.cssText = `
+  width:48px;
+  height:48px;
+  min-width:48px;
   border-radius:50%;
-  border:1px solid rgba(255,64,129,0.5);
-  background:#49152d;
-  color:#ff80ab;
-  font-size:14px;
   display:flex;
   align-items:center;
   justify-content:center;
+  background:transparent;
+  border:1.5px solid #222;
+  box-shadow:none;
+  color:#000000;
+  margin-right: 8px;
+  padding:0;
+  cursor:pointer;
+  flex-shrink:0;
 `;
 
-  // ❤️ Rabta Music Preview — First Tap + 30 Sec Limit
-playButton.onclick = async function(){
+  // ❤️ Rabta Select Button Animation
+
+if(!document.getElementById("rabtaSelectAnimationStyle")){
+
+  const style = document.createElement("style");
+
+  style.id = "rabtaSelectAnimationStyle";
+
+  style.textContent = `
+
+    @keyframes rabtaCircleSpin {
+      to { transform:rotate(360deg); }
+    }
+
+    @keyframes rabtaArrowFly {
+      0% {
+        transform:translateX(0);
+        opacity:1;
+      }
+      100% {
+        transform:translateX(28px);
+        opacity:0;
+      }
+    }
+
+    .rabtaSelectCircle{
+      transform-origin:16px 16px;
+    }
+
+    .rabtaSelectArrow{
+      transform-origin:16px 16px;
+    }
+
+    .rabtaSelectAnimating .rabtaSelectCircle{
+      animation:rabtaCircleSpin 0.8s ease-in-out forwards;
+    }
+
+    .rabtaSelectAnimating .rabtaSelectArrow{
+      animation:rabtaArrowFly 0.65s ease-in forwards;
+    }
+
+  `;
+
+  document.head.appendChild(style);
+
+}
+
+  selectButton.onclick = async function(event){
+
+    event.stopPropagation();
+
+    if(!track.audio){
+      alert("Is song ka audio available nahi hai.");
+      return;
+    }
+
+    selectButton.disabled = true;
+    // ❤️ Circle Ghoomao + Arrow Udao
+selectButton.classList.add("rabtaSelectAnimating");
+
+  // ❤️ Arrow animation complete hone ka wait
+await new Promise(function(resolve){
+  setTimeout(resolve, 650);
+});
+    
+selectButton.style.opacity = "0.65";
+
+    try{
+
+      if(window.rabtaActiveMusicPreview){
+        window.rabtaActiveMusicPreview.pause();
+        window.rabtaActiveMusicPreview.currentTime = 0;
+      }
+
+      window.rabtaActiveMusicPreview = null;
+
+      // ❤️ Rabta Story: Editor Turant Kholo, Music Background Mein Download Karo
+const rabtaStoryPostEditorCheck = document.getElementById("rabtaPostReelEditor");
+
+if(
+  !rabtaStoryPostEditorCheck &&
+  window.rabtaStoryMusicBridge &&
+  typeof window.rabtaStoryMusicBridge.selectMusic === "function"
+){
+
+  window.rabtaStoryMusicDownloadPromise = (async function(){
+
+    const response = await fetch(track.audio);
+
+    if(!response.ok){
+      throw new Error("Music download failed");
+    }
+
+    const blob = await response.blob();
+
+    const file = new File(
+      [blob],
+      "rabta-music.mp3",
+      {type:blob.type || "audio/mpeg"}
+    );
+
+    musicFile = file;
+
+    return file;
+
+  })();
+
+  window.rabtaStoryMusicDownloadPromise.catch(function(error){
+    console.error("Rabta background music download:",error);
+  });
+
+  // ❤️ Download ka wait kiye bina Story Editor kholo
+  window.rabtaStoryMusicBridge.selectMusic(
+    null,
+    track.audio,
+    track.album_image || track.image || "",
+    track.name || "Music",
+    track.artist_name || "Artist"
+  );
+
+  panel.remove();
+  musicPanel.style.display = "none";
+
+  return;
+  }
+  
+      const response = await fetch(track.audio);
+
+      if(!response.ok){
+        throw new Error("Music download failed");
+      }
+
+      const blob = await response.blob();
+
+      const file = new File(
+        [blob],
+        "rabta-music.mp3",
+        {type:blob.type || "audio/mpeg"}
+      );
+
+      const url = URL.createObjectURL(file);
+
+      const postEditor =
+        document.getElementById("rabtaPostReelEditor");
+
+      if(postEditor){
+
+        window.rabtaSetPostReelMusic(
+          file,
+          url,
+          0,
+          15,
+          track.name || "Selected Music",
+          track.album_image || track.image || ""
+        );
+
+      }else if(
+        window.rabtaStoryMusicBridge &&
+        typeof window.rabtaStoryMusicBridge.selectMusic === "function"
+      ){
+
+      window.rabtaStoryMusicBridge.selectMusic(
+  file,
+  url,
+  track.album_image || track.image || "",
+  track.name || "Music",
+  track.artist_name || "Artist"
+);
+
+      }else{
+
+        URL.revokeObjectURL(url);
+        throw new Error("Music editor nahi mila.");
+
+      }
+
+      panel.remove();
+      musicPanel.style.display = "none";
+
+    }catch(error){
+
+      console.error("Rabta Music Select Error:",error);
+
+      alert("Music select nahi hua. Dobara try karo.");
+
+      selectButton.disabled = false;
+      selectButton.style.opacity = "1";
+
+    }
+
+  };
+
+// ❤️ RABTA UNIQUE SAVE BUTTON
+
+const saveButton = createButton("");
+
+saveButton.type = "button";
+
+saveButton.innerHTML = `
+  <svg width="23" height="23" viewBox="0 0 24 24"
+    fill="none" stroke="currentColor"
+    stroke-width="1.8" stroke-linecap="round"
+    stroke-linejoin="round">
+    <path d="M6 4.5A1.5 1.5 0 0 1 7.5 3h9A1.5 1.5 0 0 1 18 4.5V21l-6-4-6 4V4.5Z"/>
+  </svg>
+`;
+
+saveButton.style.cssText = `
+  width:43px;
+  height:43px;
+  border-radius:13px;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  background:transparent;
+  border:1.5px solid #222;
+  color:#111;
+  box-shadow:0 3px 10px rgba(0,0,0,0.08);
+  margin-right: 8px;
+  padding:0;
+  cursor:pointer;
+  flex-shrink:0;
+`;
+
+// ❤️ Firebase Saved Status Check
+(async function(){
+
+  try{
+
+    const user = window.rabtaAuth.currentUser;
+
+    if(!user) return;
+
+    const musicRef = window.rabtaDoc(
+      window.rabtaDB,
+      "users",
+      user.uid,
+      "savedMusic",
+      String(track.id)
+    );
+
+    const snapshot = await window.rabtaGetDoc(musicRef);
+
+  if(snapshot.exists()){
+  saveButton.querySelector("svg").style.fill = "#222";
+}else{
+  saveButton.querySelector("svg").style.fill = "none";
+}
+
+  }catch(error){
+
+    console.log("Rabta Saved Music Check:",error);
+
+  }
+
+})();
+
+// ❤️ Save / Unsave Click
+saveButton.onclick = async function(event){
+
+  event.stopPropagation();
+
+  if(saveButton.disabled) return;
+
+  saveButton.disabled = true;
+
+  try{
+
+    const user = window.rabtaAuth.currentUser;
+
+    if(!user){
+      alert("Pehle Rabta account mein login karo ❤️");
+      return;
+    }
+
+    const musicRef = window.rabtaDoc(
+      window.rabtaDB,
+      "users",
+      user.uid,
+      "savedMusic",
+      String(track.id)
+    );
+
+    const snapshot = await window.rabtaGetDoc(musicRef);
+
+    if(snapshot.exists()){
+
+  await deleteDoc(musicRef);
+
+  saveButton.querySelector("svg").style.fill = "none";
+
+  // ❤️ Saved Category se Song Turant Remove
+  if(window.rabtaSelectedMusicCategory === "saved"){
+    card.remove();
+  }
+
+}else{
+
+      const saved = await window.rabtaSaveMusicToFirebase(track);
+
+      if(saved){
+
+        const verifySnapshot =
+          await window.rabtaGetDoc(musicRef);
+
+        if(verifySnapshot.exists()){
+          saveButton.querySelector("svg").style.fill = "#222";
+        }else{
+          throw new Error("Firebase save verify nahi hua.");
+        }
+
+      }
+
+    }
+
+  }catch(error){
+
+    console.error("Rabta Save Music Error:",error);
+
+  alert("Music save error: " + error.message);
+
+  }finally{
+
+    saveButton.disabled = false;
+
+  }
+
+};
+
+  // ❤️ Close
+  const closeButton=createButton("×");
+
+closeButton.style.cssText = `
+  position:absolute;
+  top:0;
+  right:5px;
+  background:transparent;
+  border:none;
+  color:#000000;
+  font-size:24px;
+  padding:2px 7px;
+  line-height:1;
+`;
+
+  closeButton.onclick = function(event){
+
+    event.stopPropagation();
+
+    // ❤️ Music Band Karo
+    if(window.rabtaActiveMusicPreview){
+
+      window.rabtaActiveMusicPreview.pause();
+
+      window.rabtaActiveMusicPreview.currentTime = 0;
+
+      window.rabtaActiveMusicPreview = null;
+
+  // ❤️ Stop Previous Rabta Story Music
+const oldStoryPlayer =
+  document.getElementById("rabtaStoryMusicPlayer");
+
+if(oldStoryPlayer){
+  oldStoryPlayer.pause();
+  oldStoryPlayer.currentTime = 0;
+}
+
+    }
+
+    // ❤️ Floating Panel Band
+    panel.remove();
+
+};
+
+  details.appendChild(songName);
+details.appendChild(artistName);
+
+  panel.appendChild(coverImage);
+  panel.appendChild(details);
+  panel.appendChild(selectButton);
+  panel.appendChild(saveButton);
+  panel.appendChild(closeButton);
+
+  // ❤️ Rabta Floating Music Overlay ID
+panel.id = "rabtaFloatingMusicPanel";
+
+  // ❤️ Phone Screen par Fixed
+  document.body.appendChild(panel);
+
+}
+
+
+// ❤️ Song Tap — Previous Song Replace
+
+card.onclick = async function(){
 
   if(!track.audio){
     alert("Preview available nahi hai.");
     return;
   }
 
-  // Dusra song chal raha ho to use band karo
   if(
     window.rabtaActiveMusicPreview &&
     window.rabtaActiveMusicPreview !== audio
@@ -46665,9 +49091,6 @@ playButton.onclick = async function(){
     window.rabtaActiveMusicPreview.pause();
     window.rabtaActiveMusicPreview.currentTime = 0;
 
-    if(window.rabtaActiveMusicPreviewButton){
-      window.rabtaActiveMusicPreviewButton.textContent = "▶";
-    }
   }
 
   if(audio.paused){
@@ -46675,201 +49098,47 @@ playButton.onclick = async function(){
     try{
 
       window.rabtaActiveMusicPreview = audio;
-      window.rabtaActiveMusicPreviewButton = playButton;
-
-      // 30 sec complete hone par dobara start nahi hoga
-      if(audio.currentTime >= 30){
-        audio.pause();
-        audio.currentTime = 0;
-      }
 
       await audio.play();
 
-      playButton.textContent = "Ⅱ";
-
     }catch(error){
 
-      console.error("Rabta Preview Error:",error);
+      console.error("Rabta Music Preview Error:",error);
 
-      playButton.textContent = "▶";
+      alert("Song load nahi hua. Dobara try karo.");
 
-      alert("Song abhi load ho raha hai. Ek baar dobara try karo.");
-
-    }
-
-  }else{
-
-    audio.pause();
-    playButton.textContent = "▶";
-
-  }
-
-};
-
-// ❤️ Maximum 30 Seconds Preview
-audio.ontimeupdate = function(){
-
-  if(audio.currentTime >= 30){
-
-    audio.pause();
-    audio.currentTime = 0;
-
-    playButton.textContent = "▶";
-
-    if(window.rabtaActiveMusicPreview === audio){
-
-      window.rabtaActiveMusicPreview = null;
-      window.rabtaActiveMusicPreviewButton = null;
+      return;
 
     }
 
   }
 
-};
+  rabtaShowFloatingMusicPanel();
 
-  audio.onpause = function(){
-    playButton.textContent = "▶";
+};
+  
+
+  audio.ontimeupdate = function(){
+
+    if(audio.currentTime >= 30){
+
+      audio.pause();
+      audio.currentTime = 0;
+
+    }
+
   };
 
   audio.onended = function(){
 
-    playButton.textContent = "▶";
-
-    if(window.rabtaActiveMusicPreview === audio){
-      window.rabtaActiveMusicPreview = null;
-      window.rabtaActiveMusicPreviewButton = null;
-    }
-
-  };
-
-  card.appendChild(playButton);
-  card.appendChild(audio);
-
-  // ❤️ Select Button
-  const selectButton = document.createElement("button");
-
-  selectButton.type = "button";
-  selectButton.textContent = "✅";
-
-    selectButton.style.cssText = `
-  display:flex;
-  align-items:center;
-  justify-content:center;
-  width:34px;
-  height:32px;
-  min-width:34px;
-  max-width:34px;
-  flex-shrink:0;
-  padding:0;
-  box-sizing:border-box;
-  border:0;
-  border-radius:9px;
-  background:#ff4081;
-  color:white;
-  font-weight:700;
-  font-size:16px;
-`;
-
-  selectButton.onclick = async function(){
-
-    if(!track.audio){
-      alert("Is song ka audio available nahi hai.");
-      return;
-    }
-
-    if(window.rabtaActiveMusicPreview){
-      window.rabtaActiveMusicPreview.pause();
-      window.rabtaActiveMusicPreview.currentTime = 0;
-    }
-
-    if(window.rabtaActiveMusicPreviewButton){
-      window.rabtaActiveMusicPreviewButton.textContent = "▶";
+    if(musicOverlay){
+      musicOverlay.remove();
+      musicOverlay = null;
     }
 
     window.rabtaActiveMusicPreview = null;
-    window.rabtaActiveMusicPreviewButton = null;
-
-    selectButton.disabled = true;
-    selectButton.textContent = "⏳";
-
-    try{
-
-      const audioResponse = await fetch(track.audio);
-
-      if(!audioResponse.ok){
-        throw new Error("Song download failed");
-      }
-
-      const audioBlob = await audioResponse.blob();
-
-      const selectedMusicFile = new File(
-        [audioBlob],
-        "rabta-music.mp3",
-        {
-          type:audioBlob.type || "audio/mpeg"
-        }
-      );
-
-      const selectedMusicURL =
-        URL.createObjectURL(selectedMusicFile);
-
-      const activePostEditor =
-        document.getElementById("rabtaPostReelEditor");
-
-      if(activePostEditor){
-
-        if(typeof window.rabtaSetPostReelMusic !== "function"){
-          throw new Error("Post/Reel Music function nahi mili.");
-        }
-
-        window.rabtaSetPostReelMusic(
-  selectedMusicFile,
-  selectedMusicURL,
-  0,
-  15,
-  track.name || "Selected Music",
-  track.album_image || track.image || ""
-);
-
-        musicPanel.style.display = "none";
-
-        alert("🎵 Post/Reel Music select ho gaya!");
-
-      }else if(
-        window.rabtaStoryMusicBridge &&
-        typeof window.rabtaStoryMusicBridge.selectMusic === "function"
-      ){
-
-        window.rabtaStoryMusicBridge.selectMusic(
-          selectedMusicFile,
-          selectedMusicURL
-        );
-
-        musicPanel.style.display = "none";
-
-      }else{
-
-        URL.revokeObjectURL(selectedMusicURL);
-
-        throw new Error("Editor nahi mila.");
-
-      }
-
-    }catch(error){
-
-      console.error("Rabta Music Select Error:",error);
-
-      alert("Music select nahi ho paya. Internet check karo.");
-
-      selectButton.disabled = false;
-      selectButton.textContent = "✅";
-
-    }
 
   };
-
-  card.appendChild(selectButton);
-
         
   results.appendChild(card);
 
@@ -46891,6 +49160,50 @@ audio.ontimeupdate = function(){
 
   };
 
+  // ❤️ Rabta Live Search — Type karte hi Songs
+
+let rabtaLiveSearchTimer = null;
+
+searchInput.addEventListener("input", function(){
+
+  const micButton =
+  musicPanel.querySelector("#rabtaMusicSearchMic");
+
+if(micButton){
+  micButton.style.display =
+    searchInput.value.trim().length > 0
+      ? "none"
+      : "block";
+}
+
+  clearTimeout(rabtaLiveSearchTimer);
+
+  const query = searchInput.value.trim();
+
+  if(query.length < 2){
+    results.innerHTML = "";
+    return;
+  }
+
+  results.innerHTML = `
+    <div style="
+      text-align:center;
+      padding:25px;
+      color:#000000;
+      font-size:13px;
+    ">
+      🎵 Matching songs search ho rahe hain...
+    </div>
+  `;
+
+  rabtaLiveSearchTimer = setTimeout(function(){
+
+    searchButton.click();
+
+  }, 500);
+
+});
+
   // ❤️ Enter key se Search
   searchInput.onkeydown = function(event){
 
@@ -46901,11 +49214,21 @@ audio.ontimeupdate = function(){
 
   };
 
-  // ❤️ Rabta Music Category Click System
+// ❤️ Rabta Snapchat Category Selection
+
 const categoryButtons =
   musicPanel.querySelectorAll(
-    "#rabtaMusicCategories button"
+    "#rabtaMusicCategories button[data-category]"
   );
+
+function rabtaSetActiveCategory(selectedButton){
+
+  categoryButtons.forEach(function(button){
+    button.classList.remove("active");
+  });
+
+  selectedButton.classList.add("active");
+}
 
 categoryButtons.forEach(function(button){
 
@@ -46916,24 +49239,72 @@ categoryButtons.forEach(function(button){
 
     window.rabtaSelectedMusicCategory = category;
 
-    // Search box clear karo
+    rabtaSetActiveCategory(button);
+
     searchInput.value = "";
 
-    // Active category highlight
-    categoryButtons.forEach(function(otherButton){
-
-      otherButton.style.background = "#301522";
-
-    });
-
-    button.style.background = "#ff4081";
-
-    // Existing Jamendo Search chalao
     searchButton.click();
 
   };
 
 });
+
+// ❤️ Default For You Selected
+
+const forYouButton =
+  musicPanel.querySelector(
+    '#rabtaMusicCategories button[data-category="popular"]'
+  );
+
+if(forYouButton){
+  rabtaSetActiveCategory(forYouButton);
+}
+
+// ❤️ Rabta For You — Personalized Music
+
+(async function(){
+
+  window.rabtaSelectedMusicCategory = "popular";
+
+  searchInput.value = "";
+
+  try{
+
+    const user = window.rabtaAuth.currentUser;
+
+    if(user){
+
+      const preferenceRef = window.rabtaDoc(
+        window.rabtaDB,
+        "users",
+        user.uid,
+        "musicPreferences",
+        "discovery"
+      );
+
+      const snapshot =
+        await window.rabtaGetDoc(preferenceRef);
+
+      if(snapshot.exists()){
+
+        const preference = snapshot.data();
+
+        searchInput.value =
+          preference.lastSearchQuery || "";
+
+      }
+
+    }
+
+  }catch(error){
+
+    console.log("Rabta For You Preference Error:",error);
+
+  }
+
+  searchButton.click();
+
+})();
 
   console.log("Rabta Shared Jamendo Search ready.");
 
@@ -47043,32 +49414,31 @@ window.rabtaInitPostReelMusicEditor = function(){
   const selection =
     editor.querySelector("#rabtaPostWaveformSelection");
 
-  // ❤️ Rabta Music Moving Playhead
-let playhead =
-  selection.querySelector("#rabtaPostMusicPlayhead");
+  // ❤️ Rabta Single Music Playhead
+selection.querySelectorAll(
+  "#rabtaPostMusicPlayhead"
+).forEach(function(oldLine){
+  oldLine.remove();
+});
 
-if(!playhead){
+const playhead = document.createElement("div");
 
-  playhead = document.createElement("div");
+playhead.id = "rabtaPostMusicPlayhead";
 
-  playhead.id = "rabtaPostMusicPlayhead";
+playhead.style.cssText = `
+  position:absolute;
+  top:0;
+  bottom:0;
+  left:0%;
+  width:3px;
+  background:#ffffff;
+  border:1px solid #ff1744;
+  border-radius:5px;
+  z-index:999;
+  pointer-events:none;
+`;
 
-  playhead.style.cssText = `
-    position:absolute;
-    top:0;
-    bottom:0;
-    left:0%;
-    width:3px;
-    background:#ffffff;
-    border:1px solid #ff1744;
-    border-radius:5px;
-    z-index:999;
-    pointer-events:none;
-  `;
-
-  selection.appendChild(playhead);
-
-  }
+selection.appendChild(playhead);
   
   const playButton =
     editor.querySelector("#rabtaPostTrimPlayPause");
@@ -47094,8 +49464,384 @@ if(!playhead){
 
   trimPanel.style.display = "none";
 
-  player.src = rabtaPostMusicURL;
-  player.load();
+  // ❤️ Rabta Snapchat Music Editor — Full Screen
+
+trimPanel.style.display = "block";
+
+trimPanel.style.position = "fixed";
+trimPanel.style.inset = "0";
+trimPanel.style.width = "100%";
+trimPanel.style.height = "100dvh";
+trimPanel.style.maxHeight = "100dvh";
+trimPanel.style.bottom = "0";
+trimPanel.style.left = "0";
+trimPanel.style.right = "0";
+
+trimPanel.style.padding = "0";
+trimPanel.style.margin = "0";
+
+trimPanel.style.background = "#394547";
+trimPanel.style.border = "none";
+trimPanel.style.borderRadius = "0";
+trimPanel.style.boxShadow = "none";
+
+trimPanel.style.overflowY = "auto";
+trimPanel.style.boxSizing = "border-box";
+
+// ❤️ All Music Buttons Transparent
+trimPanel.querySelectorAll("button").forEach(function(button){
+
+  button.style.background = "transparent";
+  button.style.border = "none";
+  button.style.boxShadow = "none";
+  button.style.borderRadius = "0";
+
+});
+
+  // ❤️ Rabta Music Editor Top Bar
+
+const musicTopBar = document.createElement("div");
+
+musicTopBar.style.cssText = `
+  position:sticky;
+  top:0;
+  width:100%;
+  height:58px;
+  padding:0 16px;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  box-sizing:border-box;
+  background:#394547;
+  z-index:10000;
+`;
+
+const musicCancelButton =
+  trimPanel.querySelector("#rabtaPostTrimBack");
+
+const musicDoneButton =
+  trimPanel.querySelector("#rabtaPostTrimDone");
+
+musicTopBar.appendChild(musicCancelButton);
+musicTopBar.appendChild(musicDoneButton);
+
+trimPanel.insertBefore(musicTopBar, trimPanel.firstChild);
+
+musicCancelButton.textContent = "Cancel";
+musicDoneButton.textContent = "✓";
+
+[musicCancelButton, musicDoneButton].forEach(function(button){
+
+  button.style.cssText = `
+    background:transparent;
+    border:none;
+    box-shadow:none;
+    color:white;
+    font-size:17px;
+    font-weight:500;
+    padding:10px 4px;
+    cursor:pointer;
+  `;
+
+});
+
+
+  // ❤️ Rabta Music Only Preview
+
+const musicOnlyPreview = document.createElement("div");
+
+musicOnlyPreview.id = "rabtaMusicOnlyPreview";
+
+musicOnlyPreview.style.cssText = `
+  width:100%;
+  height:36vh;
+  min-height:210px;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  box-sizing:border-box;
+  color:rgba(255,255,255,0.85);
+  font-size:20px;
+  font-weight:500;
+  letter-spacing:0.5px;
+`;
+
+musicOnlyPreview.textContent = "Music only";
+
+musicTopBar.after(musicOnlyPreview);
+
+  // ❤️ Rabta Snapchat Music Cover Preview
+
+const musicCoverPreview = document.createElement("div");
+
+musicCoverPreview.id = "rabtaMusicCoverPreview";
+
+musicCoverPreview.style.cssText = `
+  width:100%;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  padding:12px 16px;
+  box-sizing:border-box;
+  color:white;
+  text-align:center;
+`;
+
+const musicCoverArt = document.createElement("div");
+
+musicCoverArt.style.cssText = `
+  width:145px;
+  height:145px;
+  border-radius:12px;
+  background:linear-gradient(145deg,#667779,#202d30);
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  font-size:55px;
+  margin-bottom:12px;
+  box-shadow:0 8px 25px rgba(0,0,0,0.2);
+`;
+
+musicCoverArt.textContent = "♫";
+
+const musicCoverTitle = document.createElement("div");
+musicCoverTitle.id = "rabtaMusicCoverTitle";
+musicCoverTitle.style.cssText = `
+  font-size:16px;
+  font-weight:600;
+  margin-top:3px;
+`;
+
+const musicCoverArtist = document.createElement("div");
+musicCoverArtist.id = "rabtaMusicCoverArtist";
+musicCoverArtist.style.cssText = `
+  font-size:13px;
+  opacity:0.75;
+  margin-top:4px;
+`;
+
+musicCoverTitle.textContent = "Selected music";
+musicCoverArtist.textContent = "Rabta";
+
+musicCoverPreview.append(
+  musicCoverArt,
+  musicCoverTitle,
+  musicCoverArtist
+);
+
+musicOnlyPreview.after(musicCoverPreview);
+
+  // ❤️ Rabta Music Cover Style Buttons
+
+const coverStyleRow = document.createElement("div");
+
+coverStyleRow.style.cssText = `
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  gap:28px;
+  width:100%;
+  padding:8px 0 14px;
+`;
+
+const coverStyles = [
+  { icon:"▤", name:"card" },
+  { icon:"▣", name:"album" },
+  { icon:"◉", name:"vinyl" }
+];
+
+coverStyles.forEach(function(style){
+
+  const button = document.createElement("button");
+
+  button.type = "button";
+  button.textContent = style.icon;
+
+  button.style.cssText = `
+    background:transparent;
+    border:none;
+    box-shadow:none;
+    color:white;
+    font-size:27px;
+    padding:5px;
+    opacity:0.75;
+    cursor:pointer;
+  `;
+
+  button.onclick = function(){
+
+    musicCoverArt.style.borderRadius =
+      style.name === "album" ? "4px" :
+      style.name === "vinyl" ? "50%" : "12px";
+
+    musicCoverArt.textContent =
+      style.name === "vinyl" ? "◉" : "♫";
+
+    coverStyles.forEach(function(item){
+      item.button.style.opacity = "0.55";
+    });
+
+    button.style.opacity = "1";
+  };
+
+  style.button = button;
+  coverStyleRow.appendChild(button);
+
+});
+
+coverStyleRow.children[0].style.opacity = "1";
+
+musicCoverPreview.after(coverStyleRow);
+
+  // ❤️ Rabta Music Playback Controls
+
+const musicPlaybackBar = document.createElement("div");
+
+musicPlaybackBar.style.cssText = `
+  width:100%;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  gap:22px;
+  padding:12px 0;
+  box-sizing:border-box;
+`;
+
+const musicPlaybackButton = document.createElement("button");
+
+musicPlaybackButton.type = "button";
+musicPlaybackButton.textContent = "Ⅱ";
+
+musicPlaybackButton.style.cssText = `
+  background:transparent;
+  border:none;
+  color:white;
+  font-size:27px;
+  padding:8px;
+  cursor:pointer;
+`;
+
+const musicPlaybackTime = document.createElement("div");
+
+musicPlaybackTime.id = "rabtaMusicPlaybackTime";
+
+musicPlaybackTime.style.cssText = `
+  color:white;
+  font-size:14px;
+  opacity:0.85;
+`;
+
+musicPlaybackTime.textContent = "00:00";
+
+musicPlaybackButton.onclick = function(){
+
+  const player =
+    trimPanel.querySelector("#rabtaPostMusicPlayer");
+
+  if(!player) return;
+
+  if(player.paused){
+    player.play();
+    musicPlaybackButton.textContent = "Ⅱ";
+  }else{
+    player.pause();
+    musicPlaybackButton.textContent = "▶";
+  }
+
+};
+
+musicPlaybackBar.append(
+  musicPlaybackButton,
+  musicPlaybackTime
+);
+
+coverStyleRow.after(musicPlaybackBar);
+
+  // ❤️ Rabta Music Playback Time Sync
+
+const rabtaMusicPlayer =
+  trimPanel.querySelector("#rabtaPostMusicPlayer");
+
+function rabtaUpdatePlaybackTime(){
+
+  if(!rabtaMusicPlayer) return;
+
+  const current =
+    Math.floor(rabtaMusicPlayer.currentTime || 0);
+
+  const minutes =
+    Math.floor(current / 60);
+
+  const seconds =
+    current % 60;
+
+  musicPlaybackTime.textContent =
+    String(minutes).padStart(2,"0") + ":" +
+    String(seconds).padStart(2,"0");
+
+  musicPlaybackButton.textContent =
+    rabtaMusicPlayer.paused ? "▶" : "Ⅱ";
+}
+
+rabtaMusicPlayer.addEventListener(
+  "timeupdate",
+  rabtaUpdatePlaybackTime
+);
+
+rabtaMusicPlayer.addEventListener(
+  "play",
+  rabtaUpdatePlaybackTime
+);
+
+rabtaMusicPlayer.addEventListener(
+  "pause",
+  rabtaUpdatePlaybackTime
+);
+
+rabtaMusicPlayer.addEventListener(
+  "ended",
+  rabtaUpdatePlaybackTime
+);
+
+  // ❤️ Rabta Snapchat Style Waveform
+
+waveform.style.cssText = `
+  position:relative;
+  width:calc(100% - 28px);
+  height:62px;
+  margin:12px 14px;
+  padding:0;
+  background:transparent;
+  border:none;
+  border-radius:0;
+  overflow:hidden;
+  box-sizing:border-box;
+`;
+
+bars.style.cssText = `
+  position:absolute;
+  inset:0;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:2px;
+  width:100%;
+`;
+
+selection.style.cssText = `
+  position:absolute;
+  top:0;
+  bottom:0;
+  left:0;
+  width:100%;
+  border:2px solid #ff4081;
+  border-radius:7px;
+  box-sizing:border-box;
+  background:rgba(255,255,255,0.08);
+`;
+
+  
 
   let audioDuration = 0;
   let startTime = Number(rabtaPostMusicStartTime || 0);
@@ -47182,6 +49928,9 @@ console.log(
     
   }
 
+  // ❤️ Rabta Music Metadata Safety Guard
+let rabtaMetadataHandled = false;
+
   // ❤️ Audio Metadata + Auto Play
 player.onloadedmetadata = function(){
 
@@ -47222,6 +49971,10 @@ player.onloadedmetadata = function(){
   });
 
 };
+
+  // ❤️ Naya music load karo
+player.src = rabtaPostMusicURL;
+player.load();
 
   // ❤️ Finger se Trim Box Move
   selection.onpointerdown = function(event){
@@ -50616,6 +53369,64 @@ window.rabtaTestCurrentUser = function(){
   
 window.rabtaDB = getFirestore(rabtaApp);
 
+  // ❤️ Rabta — Save Music to Firebase
+
+window.rabtaSaveMusicToFirebase = async function(track){
+
+  const user = window.rabtaAuth.currentUser;
+
+  if(!user){
+    alert("Pehle Rabta account mein login karo ❤️");
+    return false;
+  }
+
+  if(!track || !track.id){
+    alert("Music ki details nahi mili.");
+    return false;
+  }
+
+  try{
+
+    const musicId = String(track.id);
+
+    const musicRef = doc(
+      window.rabtaDB,
+      "users",
+      user.uid,
+      "savedMusic",
+      musicId
+    );
+
+    await setDoc(musicRef,{
+
+      musicId: musicId,
+      name: track.name || "Unknown Song",
+      artist: track.artist_name || "Unknown Artist",
+      image: track.image || "",
+      album_image: track.album_image || "",
+      audio: track.audio || "",
+      savedAt: new Date().toISOString()
+
+    });
+
+    alert("❤️ Song Saved in Rabta!");
+
+    return true;
+
+  }catch(error){
+
+    console.error("Rabta Saved Music Error:",error);
+
+    alert("Song save nahi hua: " + error.message);
+
+    return false;
+
+  }
+
+};
+
+console.log("❤️ Rabta Firebase Saved Music Ready");
+
 // ❤️ Rabta Camera — Firebase Saved Filters
 
 window.rabtaSaveCameraFilters = async function(filterNames){
@@ -50845,6 +53656,42 @@ window.rabtaSaveStoryToFirebase = async function(storyData){
         0,
         Number(storyData.musicStart || 0)
       ),
+
+      // ❤️ Rabta: Music Badge Full Details Firebase Save
+
+musicCoverUrl:
+  String(storyData.musicCoverUrl || ""),
+
+musicTitle:
+  String(storyData.musicTitle || ""),
+
+musicArtist:
+  String(storyData.musicArtist || ""),
+
+musicBadgeStyle:
+  ["none", "small", "big", "disc"].includes(
+    storyData.musicBadgeStyle
+  )
+    ? storyData.musicBadgeStyle
+    : "none",
+
+musicBadgePosition: {
+  left: Math.max(
+    5,
+    Math.min(
+      95,
+      Number(storyData.musicBadgePosition?.left) || 50
+    )
+  ),
+
+  top: Math.max(
+    5,
+    Math.min(
+      95,
+      Number(storyData.musicBadgePosition?.top) || 50
+    )
+  )
+},
 
       mediaUrl: String(storyData.mediaUrl),
 
@@ -53528,6 +56375,9 @@ function rabtaShowLogin(){
   `;
 }
 
+  // ❤️ Login Function ko Welcome Screen se Connect Karo
+window.rabtaShowLogin = rabtaShowLogin;
+
 
 // ❤️ Error message
 function rabtaShowLoginError(message){
@@ -55999,7 +58849,7 @@ if(rabtaBottomNav) rabtaBottomNav.classList.add("rabta-hidden");
         </button>
 
         <button onclick="
-          rabtaShowLogin();
+          window.rabtaShowLogin();
         " style="
           width:100%;
           min-height:57px;
@@ -56046,6 +58896,31 @@ if(rabtaBottomNav) rabtaBottomNav.classList.add("rabta-hidden");
       </p>
 
     </div>
+
+    <div style="
+  margin-top:18px;
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  gap:16px;
+  flex-wrap:wrap;
+  font-size:12px;
+">
+
+  <a href="terms.html"
+     style="color:#ff1744;text-decoration:none;font-weight:bold;">
+    Terms & Conditions
+  </a>
+
+  <span style="color:#d8a5b5;">•</span>
+
+  <a href="privacy.html"
+     style="color:#ff1744;text-decoration:none;font-weight:bold;">
+    Privacy Policy
+  </a>
+
+</div>
+
   </div>
 
   `;
