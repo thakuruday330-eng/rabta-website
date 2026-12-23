@@ -56773,10 +56773,10 @@ if(!firstName || !lastName || !username || !dob || !gender){
     return;
   }
 
-  if(age < 18){
-    showError("Rabta registration ke liye 18+ hona zaroori hai.");
-    return;
-  }
+  if(age < 13){
+  showError("Rabta use karne ke liye kam se kam 13 saal ki age zaroori hai.");
+  return;
+}
 
 if(password && password.length < 6){
   showError("Password kam se kam 6 characters ka rakho.");
@@ -59003,6 +59003,45 @@ localStorage.setItem("rabtaFirstLaunchDone", "yes");
 await user.reload();
 await user.getIdToken(true);
 
+      // ❤️ Rabta Google Account Details
+const rabtaGoogleProviderData =
+  user.providerData.find(provider =>
+    provider.providerId === "google.com"
+  );
+
+if(rabtaGoogleProviderData){
+
+  window.rabtaGoogleAccountData = {
+    name: user.displayName || rabtaGoogleProviderData.displayName || "",
+    email: user.email || rabtaGoogleProviderData.email || "",
+    photoURL: user.photoURL || rabtaGoogleProviderData.photoURL || ""
+  };
+
+}
+
+      // ❤️ Rabta Google Profile Avatar
+if(rabtaGoogleProviderData){
+
+  const googleName =
+    window.rabtaGoogleAccountData.name;
+
+  const googlePhoto =
+    window.rabtaGoogleAccountData.photoURL;
+
+ window.rabtaGoogleAccountData.avatar =
+  googlePhoto ||
+  (typeof window.rabtaGetAvatarDataURL === "function"
+    ? window.rabtaGetAvatarDataURL(googleName || "User", user.uid)
+    : "");
+  
+  window.rabtaGoogleAccountData.firstName =
+    googleName.split(" ")[0] || "";
+
+  window.rabtaGoogleAccountData.lastName =
+    googleName.split(" ").slice(1).join(" ") || "";
+
+}
+
   if(!user.emailVerified && !user.phoneNumber){
 
   alert(
@@ -59109,6 +59148,171 @@ if(startupCover){ startupCover.remove(); }
     }
 
 });
+
+  // ❤️ Rabta Google Signup — Step 1
+window.rabtaGoogleSignupStep1 = function(){
+
+  const app = document.getElementById("app");
+  const data = window.rabtaGoogleAccountData || {};
+
+  if(!app) return;
+
+  app.innerHTML = `
+    <div style="
+      min-height:100vh;
+      padding:30px 20px;
+      box-sizing:border-box;
+      background:linear-gradient(145deg,#fff0f5,#fff8fb);
+      font-family:Arial,sans-serif;
+    ">
+
+      <div style="max-width:400px;margin:auto;">
+
+        <h2 style="text-align:center;color:#ff1744;">
+          Welcome to Rabta ❤️
+        </h2>
+
+        <p style="text-align:center;color:#888;">
+          Set up your profile
+        </p>
+
+        <div style="
+          background:white;
+          padding:25px;
+          border-radius:24px;
+          box-shadow:0 8px 25px #ff174422;
+        ">
+
+          <div style="text-align:center;margin-bottom:25px;">
+
+            <img id="rabtaGoogleSignupAvatar"
+              style="
+                width:105px;
+                height:105px;
+                border-radius:50%;
+                object-fit:cover;
+                border:3px solid #ff4081;
+              ">
+
+          </div>
+
+          <label>First Name</label>
+
+          <input id="rabtaGoogleFirstName"
+            type="text"
+            placeholder="First name"
+            style="
+              width:100%;
+              padding:14px;
+              box-sizing:border-box;
+              margin:8px 0 18px;
+              border:1px solid #ddd;
+              border-radius:12px;
+            ">
+
+          <label>Last Name</label>
+
+          <input id="rabtaGoogleLastName"
+            type="text"
+            placeholder="Last name"
+            style="
+              width:100%;
+              padding:14px;
+              box-sizing:border-box;
+              margin:8px 0 18px;
+              border:1px solid #ddd;
+              border-radius:12px;
+            ">
+
+          <p id="rabtaGoogleNameError"
+            style="color:#d50000;font-size:14px;">
+          </p>
+
+          <button onclick="window.rabtaGoogleSignupContinueName()"
+            style="
+              width:100%;
+              padding:15px;
+              border:0;
+              border-radius:15px;
+              background:linear-gradient(100deg,#ff1744,#ff557e);
+              color:white;
+              font-size:17px;
+              font-weight:bold;
+            ">
+            Next ❤️
+          </button>
+
+        </div>
+      </div>
+    </div>
+  `;
+
+  const avatar = document.getElementById(
+    "rabtaGoogleSignupAvatar"
+  );
+
+  const first = document.getElementById(
+    "rabtaGoogleFirstName"
+  );
+
+  const last = document.getElementById(
+    "rabtaGoogleLastName"
+  );
+
+  first.value = data.firstName || "";
+  last.value = data.lastName || "";
+
+  avatar.src =
+    data.photoURL ||
+    data.avatar ||
+    window.rabtaGetAvatarDataURL(
+      data.name || "User",
+      window.rabtaAuth.currentUser.uid
+    );
+
+  avatar.onerror = function(){
+    this.onerror = null;
+    this.src = window.rabtaGetAvatarDataURL(
+      data.name || "User",
+      window.rabtaAuth.currentUser.uid
+    );
+  };
+
+};
+
+
+// ❤️ Google Signup Name Continue
+window.rabtaGoogleSignupContinueName = function(){
+
+  const first = document.getElementById(
+    "rabtaGoogleFirstName"
+  ).value.trim();
+
+  const last = document.getElementById(
+    "rabtaGoogleLastName"
+  ).value.trim();
+
+  const error = document.getElementById(
+    "rabtaGoogleNameError"
+  );
+
+  if(!first || !last){
+    error.textContent = "First Name aur Last Name bharo.";
+    return;
+  }
+
+  window.rabtaGoogleSignupDraft = {
+    firstName:first,
+    lastName:last
+  };
+
+  if(typeof window.rabtaGoogleSignupStep2 === "function"){
+    window.rabtaGoogleSignupStep2();
+  }else{
+    alert("Name save ho gaya ❤️ Agli screen ka setup abhi baaki hai.");
+  }
+
+};
 
 console.log("❤️ Rabta Firebase Login System Ready");
 
