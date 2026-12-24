@@ -59762,6 +59762,165 @@ window.rabtaGoogleSignupContinueUsername = async function(){
 
 };
 
+  
+// ❤️ Rabta Google Signup — Step 3: Gender
+
+window.rabtaGoogleSignupStep3 = function(){
+
+  const app = document.getElementById("app");
+
+  if(!app) return;
+
+  const draft = window.rabtaGoogleSignupDraft || {};
+
+  app.innerHTML = `
+
+    <div style="
+      min-height:100dvh;
+      background:#fff;
+      color:#222;
+      padding:22px;
+      box-sizing:border-box;
+      font-family:Arial,sans-serif;
+    ">
+
+      <button
+        onclick="window.rabtaGoogleSignupStep2()"
+        style="
+          width:44px;
+          height:44px;
+          border:0;
+          background:#fff0f4;
+          color:#ff1744;
+          border-radius:50%;
+          font-size:26px;
+          cursor:pointer;
+        "
+      >←</button>
+
+      <div style="margin-top:35px;">
+
+        <h2 style="font-size:27px;margin-bottom:10px;">
+          Select your gender
+        </h2>
+
+        <p style="color:#777;font-size:15px;">
+          Choose an option to continue.
+        </p>
+
+        <div id="rabtaGoogleGenderOptions"
+          style="
+            display:flex;
+            flex-direction:column;
+            gap:13px;
+            margin-top:28px;
+          "
+        >
+
+          ${["Male","Female","Non-binary","Prefer not to say"].map(gender => `
+            <button
+              type="button"
+              data-gender="${gender}"
+              onclick="window.rabtaGoogleChooseGender('${gender}')"
+              style="
+                padding:17px;
+                border:1.5px solid ${draft.gender===gender?"#ff1744":"#eee"};
+                background:${draft.gender===gender?"#fff0f4":"white"};
+                border-radius:13px;
+                text-align:left;
+                font-size:16px;
+                color:#222;
+                cursor:pointer;
+              "
+            >${gender}</button>
+          `).join("")}
+
+        </div>
+
+        <p id="rabtaGoogleGenderError"
+          style="color:#ff1744;font-size:13px;">
+        </p>
+
+        <button
+          onclick="window.rabtaGoogleSignupContinueGender()"
+          style="
+            width:100%;
+            padding:16px;
+            margin-top:28px;
+            border:0;
+            border-radius:30px;
+            background:#ff1744;
+            color:white;
+            font-size:17px;
+            font-weight:bold;
+            cursor:pointer;
+          "
+        >Next</button>
+
+      </div>
+    </div>
+  `;
+
+};
+
+
+// ❤️ Gender Selection
+
+window.rabtaGoogleChooseGender = function(gender){
+
+  window.rabtaGoogleSignupDraft = {
+    ...window.rabtaGoogleSignupDraft,
+    gender: gender
+  };
+
+  document.querySelectorAll(
+    "#rabtaGoogleGenderOptions button"
+  ).forEach(button => {
+
+    const selected = button.dataset.gender === gender;
+
+    button.style.borderColor =
+      selected ? "#ff1744" : "#eee";
+
+    button.style.background =
+      selected ? "#fff0f4" : "#fff";
+
+  });
+
+};
+
+
+// ❤️ Continue Gender
+
+window.rabtaGoogleSignupContinueGender = function(){
+
+  const gender =
+    window.rabtaGoogleSignupDraft?.gender;
+
+  const error =
+    document.getElementById("rabtaGoogleGenderError");
+
+  if(!gender){
+
+    if(error){
+      error.textContent = "Please select your gender.";
+    }
+
+    return;
+  }
+
+  if(typeof window.rabtaGoogleSignupStep4 === "function"){
+
+    window.rabtaGoogleSignupStep4();
+
+  }else{
+
+    alert("Gender select ho gaya. Ab DOB wali screen banayenge.");
+
+  }
+
+};
+
 
 console.log("❤️ Rabta Firebase Login System Ready");
 
