@@ -59224,18 +59224,46 @@ window.rabtaGoogleSignupStep1 = function(){
           box-shadow:0 8px 25px #ff174422;
         ">
 
-          <div style="text-align:center;margin-bottom:25px;">
+        
+<div style="
+  text-align:center;
+  margin-bottom:25px;
+">
 
-            <img id="rabtaGoogleSignupAvatar"
-              style="
-                width:105px;
-                height:105px;
-                border-radius:50%;
-                object-fit:cover;
-                border:3px solid #ff4081;
-              ">
+  <label for="rabtaGooglePhotoInput"
+    style="cursor:pointer;display:inline-block;">
 
-          </div>
+    <img id="rabtaGoogleSignupAvatar"
+      style="
+        width:105px;
+        height:105px;
+        border-radius:50%;
+        object-fit:cover;
+        border:3px solid #ff4081;
+        background:#fff0f4;
+      ">
+
+    <div style="
+      color:#ff1744;
+      font-size:14px;
+      font-weight:bold;
+      margin-top:10px;
+    ">
+      📷 Add or Change Photo
+    </div>
+
+  </label>
+
+  <input
+    type="file"
+    id="rabtaGooglePhotoInput"
+    accept="image/*"
+    style="display:none;"
+    onchange="window.rabtaGoogleChangeSignupPhoto(event)"
+  >
+
+</div>
+
 
           <label>First Name</label>
 
@@ -59318,6 +59346,50 @@ window.rabtaGoogleSignupStep1 = function(){
       window.rabtaAuth.currentUser.uid
     );
   };
+
+};
+
+  
+// ❤️ Rabta Google Signup Photo Selection
+
+window.rabtaGoogleChangeSignupPhoto = function(event){
+
+  const file = event.target.files?.[0];
+
+  if(!file) return;
+
+  if(!file.type.startsWith("image/")){
+    alert("Please select an image.");
+    return;
+  }
+
+  if(file.size > 5 * 1024 * 1024){
+    alert("Photo 5 MB se chhoti honi chahiye.");
+    event.target.value = "";
+    return;
+  }
+
+  const reader = new FileReader();
+
+  reader.onload = function(){
+
+    const photo = reader.result;
+
+    const avatar = document.getElementById(
+      "rabtaGoogleSignupAvatar"
+    );
+
+    if(avatar) avatar.src = photo;
+
+    window.rabtaGoogleSignupDraft = {
+      ...window.rabtaGoogleSignupDraft,
+      photo: photo,
+      photoFile: file
+    };
+
+  };
+
+  reader.readAsDataURL(file);
 
 };
 
