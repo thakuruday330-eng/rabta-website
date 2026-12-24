@@ -59355,7 +59355,8 @@ window.rabtaGoogleSignupContinueName = function(){
 
 };
 
-  // ❤️ Rabta Google Signup — Step 2 User ID
+
+// ❤️ Rabta Google Signup — Step 2 User ID
 window.rabtaGoogleSignupStep2 = function(){
 
   const app = document.getElementById("app");
@@ -59365,26 +59366,38 @@ window.rabtaGoogleSignupStep2 = function(){
   if(!app || !user) return;
 
   const baseName = (
-    (draft.firstName || "") +
-    "_" +
+    (draft.firstName || "") + "_" +
     (draft.lastName || "")
   ).toLowerCase().replace(/[^a-z0-9_]/g,"");
 
   const suggestedUsername =
     (baseName || "rabta_user").slice(0,15) +
-    "_" +
-    user.uid.slice(-4).toLowerCase();
+    "_" + user.uid.slice(-4).toLowerCase();
+
+  window.rabtaGoogleUsernameSuggestionsOpen = false;
+  window.rabtaGoogleUsernameCheckNumber = 0;
 
   app.innerHTML = `
     <div style="
       min-height:100vh;
-      padding:30px 20px;
+      padding:25px 20px;
       box-sizing:border-box;
       background:linear-gradient(145deg,#fff0f5,#fff8fb);
       font-family:Arial,sans-serif;
     ">
 
       <div style="max-width:400px;margin:auto;">
+
+        <button onclick="window.rabtaGoogleSignupStep1()"
+          style="
+            width:42px;height:42px;
+            border:0;border-radius:50%;
+            background:white;color:#ff1744;
+            font-size:27px;
+            box-shadow:0 3px 12px #ff174422;
+          ">
+          ←
+        </button>
 
         <h2 style="text-align:center;color:#ff1744;">
           Choose Your User ID ❤️
@@ -59409,7 +59422,7 @@ window.rabtaGoogleSignupStep2 = function(){
             border:1px solid #ddd;
             border-radius:12px;
             margin-top:10px;
-            padding:0 12px;
+            padding:0 10px;
           ">
 
             <span style="color:#ff1744;font-weight:bold;">@</span>
@@ -59418,7 +59431,9 @@ window.rabtaGoogleSignupStep2 = function(){
               id="rabtaGoogleUsername"
               type="text"
               maxlength="20"
+              autocomplete="off"
               value="${suggestedUsername}"
+              oninput="window.rabtaGoogleUsernameTyping()"
               style="
                 width:100%;
                 padding:14px 8px;
@@ -59428,6 +59443,22 @@ window.rabtaGoogleSignupStep2 = function(){
               "
             >
 
+            <button
+              onclick="window.rabtaGoogleUsernameToggleSuggestions()"
+              style="
+                border:0;
+                background:transparent;
+                color:#ff1744;
+                font-size:25px;
+                padding:5px 8px;
+              ">
+              ⌄
+            </button>
+
+          </div>
+
+          <div id="rabtaGoogleUsernameSuggestions"
+            style="display:none;margin-top:8px;">
           </div>
 
           <p style="font-size:12px;color:#888;">
@@ -59450,8 +59481,7 @@ window.rabtaGoogleSignupStep2 = function(){
               color:white;
               font-size:17px;
               font-weight:bold;
-            "
-          >
+            ">
             Next ❤️
           </button>
 
@@ -59463,14 +59493,200 @@ window.rabtaGoogleSignupStep2 = function(){
 };
 
 
-// ❤️ Rabta Google Username Continue
+// ❤️ Username Typing
+window.rabtaGoogleUsernameTyping = function(){
+
+  window.rabtaGoogleUsernameSuggestionsOpen = true;
+
+  window.rabtaGoogleUsernameRefreshSuggestions();
+
+};
+
+
+// ❤️ Username Arrow Toggle
+window.rabtaGoogleUsernameToggleSuggestions = function(){
+
+  const isOpen =
+    window.rabtaGoogleUsernameSuggestionsOpen;
+
+  window.rabtaGoogleUsernameSuggestionsOpen = !isOpen;
+
+  if(!isOpen){
+    window.rabtaGoogleUsernameRefreshSuggestions();
+  }else{
+    const box = document.getElementById(
+      "rabtaGoogleUsernameSuggestions"
+    );
+
+    if(box) box.style.display = "none";
+  }
+
+};
+
+
+// ❤️ Username Suggestions
+window.rabtaGoogleUsernameRefreshSuggestions = async function(){
+
+  const input = document.getElementById(
+    "rabtaGoogleUsername"
+  );
+
+  const box = document.getElementById(
+    "rabtaGoogleUsernameSuggestions"
+  );
+
+  if(!input || !box) return;
+
+  const checkNumber =
+    ++window.rabtaGoogleUsernameCheckNumber;
+
+  if(!window.rabtaGoogleUsernameSuggestionsOpen){
+    box.style.display = "none";
+    return;
+  }
+
+  let base = input.value
+    .trim()
+    .toLowerCase()
+    .replace(/^@/,"")
+    .replace(/[^a-z0-9_]/g,"");
+
+  if(base.length < 3){
+    base = "rabta_user";
+  }
+
+  const suffixes = ["_2","_3","_4","_7","_9"];
+
+  const candidates = suffixes.map(suffix =>
+    (base.slice(0,20-suffix.length) + suffix)
+  );
+
+  box.style.display = "block";
+
+  box.innerHTML = `
+    <p style="color:#888;font-size:13px;">
+      Checking available suggestions...
+    </p>
+  `;
+
+  try{
+
+    const results = await Promise.all(
+      candidates.map(async username => {
+
+        const ref = window.rabtaFirebaseDoc(
+          window.rabtaDB,
+          "usernames",
+          username
+        );
+
+        const snap =
+          await window.rabtaFirebaseGetDoc(ref);
+
+        return {
+          username: username,
+          available: !snap.exists()
+        };
+
+      })
+    );
+
+    if(
+      checkNumber !==
+      window.rabtaGoogleUsernameCheckNumber
+    ) return;
+
+    if(!window.rabtaGoogleUsernameSuggestionsOpen){
+      box.style.display = "none";
+      return;
+    }
+
+    const available = results.filter(
+      item => item.available
+    );
+
+    if(!available.length){
+      box.innerHTML = `
+        <p style="color:#d50000;font-size:13px;">
+          Abhi suggestions available nahi hain.
+          Thoda alag User ID type karo.
+        </p>
+      `;
+      return;
+    }
+
+    box.innerHTML = available.map(item => `
+      <button
+        onclick="window.rabtaGoogleChooseUsername('${item.username}')"
+        style="
+          display:block;
+          width:100%;
+          padding:12px;
+          margin-bottom:7px;
+          text-align:left;
+          background:#fff5f8;
+          border:1px solid #ffd4e1;
+          border-radius:10px;
+          color:#333;
+          font-size:15px;
+        ">
+        @${item.username}
+        <span style="float:right;color:#00a65a;">
+          Available ✓
+        </span>
+      </button>
+    `).join("");
+
+  }catch(err){
+
+    console.error("Username Suggestions Error:",err);
+
+    if(checkNumber === window.rabtaGoogleUsernameCheckNumber){
+      box.innerHTML = `
+        <p style="color:#d50000;font-size:13px;">
+          Suggestions load nahi ho paye.
+          Internet check karo.
+        </p>
+      `;
+    }
+
+  }
+
+};
+
+
+// ❤️ Select Username Suggestion
+window.rabtaGoogleChooseUsername = function(username){
+
+  const input = document.getElementById(
+    "rabtaGoogleUsername"
+  );
+
+  const box = document.getElementById(
+    "rabtaGoogleUsernameSuggestions"
+  );
+
+  if(input){
+    input.value = username;
+  }
+
+  window.rabtaGoogleUsernameSuggestionsOpen = false;
+
+  if(box){
+    box.style.display = "none";
+  }
+
+};
+
+
+// ❤️ Continue Username
 window.rabtaGoogleSignupContinueUsername = async function(){
 
   const input = document.getElementById(
     "rabtaGoogleUsername"
   );
 
-  const error = document.getElementById(
+  const errorBox = document.getElementById(
     "rabtaGoogleUsernameError"
   );
 
@@ -59478,7 +59694,7 @@ window.rabtaGoogleSignupContinueUsername = async function(){
     "rabtaGoogleUsernameNext"
   );
 
-  if(!input || !error || !button) return;
+  if(!input || !errorBox || !button) return;
 
   const username = input.value
     .trim()
@@ -59486,7 +59702,7 @@ window.rabtaGoogleSignupContinueUsername = async function(){
     .replace(/^@/,"");
 
   if(!/^[a-z0-9_]{3,20}$/.test(username)){
-    error.textContent =
+    errorBox.textContent =
       "User ID 3–20 characters ka hona chahiye.";
     return;
   }
@@ -59506,7 +59722,7 @@ window.rabtaGoogleSignupContinueUsername = async function(){
       await window.rabtaFirebaseGetDoc(usernameRef);
 
     if(usernameSnap.exists()){
-      error.textContent =
+      errorBox.textContent =
         "Ye User ID already taken hai. Doosri try karo.";
 
       button.disabled = false;
@@ -59532,12 +59748,12 @@ window.rabtaGoogleSignupContinueUsername = async function(){
 
     }
 
-  }catch(error){
+  }catch(err){
 
-    console.error("Rabta Username Check Error:",error);
+    console.error("Username Check Error:",err);
 
-    error.textContent =
-      "User ID check nahi ho payi. Internet check karke dobara try karo.";
+    errorBox.textContent =
+      "User ID check nahi ho payi. Internet check karo.";
 
     button.disabled = false;
     button.textContent = "Next ❤️";
@@ -59545,6 +59761,7 @@ window.rabtaGoogleSignupContinueUsername = async function(){
   }
 
 };
+
 
 console.log("❤️ Rabta Firebase Login System Ready");
 
