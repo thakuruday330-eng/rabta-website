@@ -33277,8 +33277,21 @@ async function rabtaShowAllProfiles(){
 
     <button
   onclick="
-    document.getElementById('rabtaAllUsersOverlay').remove();
-    discover();
+   
+document.getElementById('rabtaAllUsersOverlay').remove();
+
+if(window.rabtaGoogleSignupActive === true){
+
+  window.rabtaGoogleSignupActive = false;
+
+  window.rabtaGoogleSignupStep5();
+
+}else{
+
+  discover();
+
+}
+
   "
   style="
     width:40px;
@@ -33468,42 +33481,45 @@ async function rabtaShowAllProfiles(){
 
   document.body.appendChild(overlay);
 
-// ❤️ Continue to Rabta Home Button
-const continueButton = document.createElement("button");
+// ❤️ Continue Button — Sirf New Google Signup
+if(window.rabtaGoogleSignupActive === true){
 
-continueButton.type = "button";
-continueButton.textContent = "Continue to Rabta ❤️";
+  const continueButton = document.createElement("button");
 
-continueButton.style.cssText = `
-  position:fixed;
-  bottom:18px;
-  left:18px;
-  right:18px;
-  width:calc(100% - 36px);
-  padding:15px;
-  border:0;
-  border-radius:15px;
-  background:linear-gradient(100deg,#ff1744,#ff557e);
-  color:white;
-  font-size:16px;
-  font-weight:bold;
-  z-index:100001;
-  box-shadow:0 4px 15px #ff174455;
-`;
+  continueButton.type = "button";
+  continueButton.textContent = "Continue to Rabta ❤️";
 
-continueButton.onclick = function(){
+  continueButton.style.cssText = `
+    position:fixed;
+    bottom:18px;
+    left:18px;
+    right:18px;
+    width:calc(100% - 36px);
+    padding:15px;
+    border:0;
+    border-radius:15px;
+    background:linear-gradient(100deg,#ff1744,#ff557e);
+    color:white;
+    font-size:16px;
+    font-weight:bold;
+    z-index:100001;
+    box-shadow:0 4px 15px #ff174455;
+  `;
 
-  overlay.remove();
+  continueButton.onclick = function(){
 
-  if(typeof window.rabtaHome === "function"){
-    window.rabtaHome();
-  }else if(typeof rabtaHome === "function"){
-    rabtaHome();
-  }
+    if(typeof window.rabtaGoogleSignupFinish === "function"){
+      window.rabtaGoogleSignupFinish();
+    }else{
+      alert("Signup setup abhi complete nahi hua ❤️");
+    }
 
-};
+  };
 
-overlay.appendChild(continueButton);
+  overlay.appendChild(continueButton);
+
+}
+
 
 await filterDiscoverProfiles(
   "",
@@ -33512,6 +33528,173 @@ await filterDiscoverProfiles(
 
   }
 
+// ❤️ Google Signup Step 6 — Existing Add User Screen
+window.rabtaGoogleSignupStep6 = function(){
+
+  window.rabtaGoogleSignupActive = true;
+
+  rabtaShowAllProfiles();
+
+};
+
+  
+// ❤️ Google Signup Finish — Firebase + Cloudinary Save
+window.rabtaGoogleSignupFinishing = false;
+
+window.rabtaGoogleSignupFinish = async function(){
+
+  if(window.rabtaGoogleSignupFinishing) return;
+
+  const draft = window.rabtaGoogleSignupDraft || {};
+  const googleData = window.rabtaGoogleAccountData || {};
+  const user = window.rabtaAuth?.currentUser;
+
+  const overlay = document.getElementById("rabtaAllUsersOverlay");
+  const continueButton = overlay
+    ? Array.from(overlay.querySelectorAll("button"))
+        .find(btn => btn.textContent.includes("Continue to Rabta"))
+    : null;
+
+  if(!user){
+    alert("Google account login nahi mila. Dobara login karo ❤️");
+    return;
+  }
+
+  if(!draft.firstName || !draft.lastName || !draft.username ||
+     !draft.gender || !draft.dob || !draft.passwordLinked){
+    alert("Signup ki kuch details abhi complete nahi hain.");
+    return;
+  }
+
+  window.rabtaGoogleSignupFinishing = true;
+
+  if(continueButton){
+    continueButton.disabled = true;
+    continueButton.textContent = "Saving your profile...";
+  }
+
+  try{
+
+    // ❤️ DOB se age calculate
+    const birthDate = new Date(draft.dob + "T00:00:00");
+    const today = new Date();
+
+    let age = today.getFullYear() - birthDate.getFullYear();
+
+    const birthdayNotReached =
+      today.getMonth() < birthDate.getMonth() ||
+      (today.getMonth() === birthDate.getMonth() &&
+       today.getDate() < birthDate.getDate());
+
+    if(birthdayNotReached) age--;
+
+    if(isNaN(birthDate.getTime()) || age < 13){
+      throw new Error("DOB sahi nahi hai. Minimum age 13 years hai.");
+    }
+
+    // ❤️ Profile photo
+    let photoURL = "";
+
+    if(draft.photoFile){
+
+      if(typeof window.rabtaUploadMediaToCloudinary !== "function"){
+        throw new Error("Photo upload service abhi available nahi hai.");
+      }
+
+      const result = await window.rabtaUploadMediaToCloudinary(
+        draft.photoFile,
+        "image"
+      );
+
+      if(!result || !result.success || !result.mediaUrl){
+        throw new Error("Gallery photo upload nahi ho payi.");
+      }
+
+      photoURL = result.mediaUrl;
+
+    }else{
+
+      photoURL =
+        googleData.photoURL ||
+        googleData.avatar ||
+        (typeof window.rabtaGetAvatarDataURL === "function"
+          ? window.rabtaGetAvatarDataURL(
+              draft.firstName + " " + draft.lastName,
+              user.uid
+            )
+          : "");
+
+    }
+
+    // ❤️ Firebase profile save
+    const profileData = {
+
+      firstName: draft.firstName,
+      lastName: draft.lastName,
+
+      name: draft.firstName + " " + draft.lastName,
+
+      username: draft.username,
+      gender: draft.gender,
+
+      dob: draft.dob,
+      age: age,
+
+      email: user.email || googleData.email || "",
+
+      photo: photoURL,
+      profilePhoto: photoURL,
+      photoURL: photoURL,
+
+      city: "",
+      bio: "",
+      interests: "",
+      lookingFor: "",
+      vibes: []
+
+    };
+
+    const saved = await window.rabtaSaveCloudProfile(profileData);
+
+    if(!saved){
+      throw new Error("Profile Firebase mein save nahi ho payi.");
+    }
+
+    // ❤️ Signup complete
+    window.rabtaGoogleSignupActive = false;
+    window.rabtaGoogleSignupFinishing = false;
+
+    if(overlay) overlay.remove();
+
+    window.rabtaGoogleSignupDraft = {
+      ...draft,
+      photoFile: null
+    };
+
+    if(typeof window.rabtaHome === "function"){
+      window.rabtaHome();
+    }else if(typeof rabtaHome === "function"){
+      rabtaHome();
+    }else{
+      alert("Profile save ho gayi. Home function nahi mila.");
+    }
+
+  }catch(error){
+
+    console.error("Rabta Google Signup Finish Error:", error);
+
+    alert(error.message || "Signup complete nahi ho paya.");
+
+    window.rabtaGoogleSignupFinishing = false;
+
+    if(continueButton){
+      continueButton.disabled = false;
+      continueButton.textContent = "Continue to Rabta ❤️";
+    }
+
+  }
+
+};
 
 
 // ❤️ Rabta Discover Search: Firebase Only
@@ -59195,7 +59378,7 @@ window.rabtaGoogleSignupStep1 = function(){
 
   const app = document.getElementById("app");
   const data = window.rabtaGoogleAccountData || {};
-
+const draft = window.rabtaGoogleSignupDraft || {};
   if(!app) return;
 
   app.innerHTML = `
@@ -59328,17 +59511,18 @@ window.rabtaGoogleSignupStep1 = function(){
     "rabtaGoogleLastName"
   );
 
-  first.value = data.firstName || "";
-  last.value = data.lastName || "";
+first.value = draft.firstName || data.firstName || "";
+last.value = draft.lastName || data.lastName || "";
 
-  avatar.src =
-    data.photoURL ||
-    data.avatar ||
-    window.rabtaGetAvatarDataURL(
-      data.name || "User",
-      window.rabtaAuth.currentUser.uid
-    );
-
+avatar.src =
+  draft.photo ||
+  data.photoURL ||
+  data.avatar ||
+  window.rabtaGetAvatarDataURL(
+    data.name || "User",
+    window.rabtaAuth.currentUser?.uid
+  );
+  
   avatar.onerror = function(){
     this.onerror = null;
     this.src = window.rabtaGetAvatarDataURL(
@@ -59414,10 +59598,11 @@ window.rabtaGoogleSignupContinueName = function(){
     return;
   }
 
-  window.rabtaGoogleSignupDraft = {
-    firstName:first,
-    lastName:last
-  };
+window.rabtaGoogleSignupDraft = {
+  ...window.rabtaGoogleSignupDraft,
+  firstName:first,
+  lastName:last
+};
 
   if(typeof window.rabtaGoogleSignupStep2 === "function"){
     window.rabtaGoogleSignupStep2();
@@ -59504,7 +59689,7 @@ window.rabtaGoogleSignupStep2 = function(){
               type="text"
               maxlength="20"
               autocomplete="off"
-              value="${suggestedUsername}"
+              value="${draft.username || suggestedUsername}"
               oninput="window.rabtaGoogleUsernameTyping()"
               style="
                 width:100%;
@@ -60223,6 +60408,70 @@ window.rabtaGoogleSignupStep5 = function(){
 
   const app = document.getElementById("app");
   if(!app) return;
+
+  
+const currentUser = window.rabtaAuth?.currentUser;
+
+const passwordAlreadyLinked =
+  currentUser?.providerData?.some(
+    provider => provider.providerId === "password"
+  );
+
+if(passwordAlreadyLinked){
+
+  app.innerHTML = `
+
+    <div style="
+      min-height:100dvh;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      padding:22px;
+      box-sizing:border-box;
+      background:#fff;
+      font-family:Arial,sans-serif;
+    ">
+
+      <div style="width:100%;max-width:420px;">
+
+        <button
+          onclick="window.rabtaGoogleSignupStep4()"
+          style="
+            width:44px;height:44px;
+            border:0;background:#fff0f4;
+            color:#ff1744;border-radius:50%;
+            font-size:26px;
+          "
+        >←</button>
+
+        <div style="margin-top:35px;text-align:center;">
+
+          <div style="font-size:48px;">🔐</div>
+
+          <h2>Password Secured</h2>
+
+          <p style="color:#777;">
+            Your Rabta password is already linked securely.
+          </p>
+
+          <button
+            onclick="window.rabtaGoogleSignupStep6()"
+            style="
+              width:100%;padding:16px;
+              border:0;border-radius:30px;
+              background:#ff1744;color:white;
+              font-size:17px;font-weight:bold;
+            "
+          >Continue</button>
+
+        </div>
+      </div>
+    </div>
+  `;
+
+  return;
+}
+
 
   app.innerHTML = `
 
