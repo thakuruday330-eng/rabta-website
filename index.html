@@ -59066,26 +59066,67 @@ alert("CHECK 3 ❤️: Firebase user mil gaya!");
 
     console.log("Rabta user logged in:", user.uid);
 
-    // ❤️ Firebase se profile load karo
-    if(typeof window.rabtaLoadCloudProfile === "function"){
+    // ❤️ Rabta Firebase Profile Check
+let rabtaCloudProfileExists = false;
 
-      await window.rabtaLoadCloudProfile();
+if(typeof window.rabtaLoadCloudProfile === "function"){
 
-      // ❤️ Discover ke public profiles Firebase se load karo
+  rabtaCloudProfileExists =
+    await window.rabtaLoadCloudProfile();
+
+}
+
+// ❤️ Naya Google Account — Signup Start
+if(
+  rabtaGoogleProviderData &&
+  !rabtaCloudProfileExists
+){
+
+  console.log("Rabta: New Google account detected ❤️");
+
+  let loadingScreen =
+    document.getElementById("rabtaLoadingScreen");
+
+  if(loadingScreen){
+    loadingScreen.remove();
+  }
+
+  let startupCover =
+    document.getElementById("rabtaStartupCover");
+
+  if(startupCover){
+    startupCover.remove();
+  }
+
+  if(
+    typeof window.rabtaGoogleSignupStep1 === "function"
+  ){
+
+    window.rabtaGoogleSignupStep1();
+
+  }else{
+
+    alert("Google Signup Step 1 abhi available nahi hai.");
+
+  }
+
+  return;
+
+}
+
+// ❤️ Discover ke public profiles Firebase se load karo
 if(typeof window.rabtaRefreshDiscoverProfiles === "function"){
   await window.rabtaRefreshDiscoverProfiles();
 }
 
-      alert("CHECK A: Cloud Profile Load complete ❤️");
+alert("CHECK A: Cloud Profile Load complete ❤️");
 
 console.log("Rabta: Cloud Profile Load complete");
 
-      // ❤️ Login ke baad Header Profile Photo Refresh
+// ❤️ Login ke baad Header Profile Photo Refresh
 if(typeof window.rabtaRefreshHeaderAvatar === "function"){
   await window.rabtaRefreshHeaderAvatar();
 }
-
-    }
 
     alert(
   "HOME FUNCTION CHECK ❤️\n\n" +
