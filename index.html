@@ -33549,6 +33549,13 @@ window.rabtaGoogleSignupFinish = async function(){
   const googleData = window.rabtaGoogleAccountData || {};
   const user = window.rabtaAuth?.currentUser;
 
+  await user.reload();
+const tokenResult = await user.getIdTokenResult(true);
+
+console.log("Google email:", user.email);
+console.log("Email verified:", user.emailVerified);
+console.log("Token email_verified:", tokenResult.claims.email_verified);
+  
   const overlay = document.getElementById("rabtaAllUsersOverlay");
   const continueButton = overlay
     ? Array.from(overlay.querySelectorAll("button"))
