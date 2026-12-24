@@ -59775,14 +59775,18 @@ window.rabtaGoogleSignupStep3 = function(){
 
   app.innerHTML = `
 
-    <div style="
-      min-height:100dvh;
-      background:#fff;
-      color:#222;
-      padding:22px;
-      box-sizing:border-box;
-      font-family:Arial,sans-serif;
-    ">
+   <div style="
+  min-height:100dvh;
+  width:100%;
+  background:#fff;
+  color:#222;
+  padding:22px;
+  box-sizing:border-box;
+  font-family:Arial,sans-serif;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+">
 
       <button
         onclick="window.rabtaGoogleSignupStep2()"
@@ -59798,8 +59802,11 @@ window.rabtaGoogleSignupStep3 = function(){
         "
       >←</button>
 
-      <div style="margin-top:35px;">
-
+<div style="
+  width:100%;
+  max-width:420px;
+  margin:0 auto;
+">
         <h2 style="font-size:27px;margin-bottom:10px;">
           Select your gender
         </h2>
@@ -59922,6 +59929,222 @@ window.rabtaGoogleSignupContinueGender = function(){
 };
 
 
+  
+// ❤️ Rabta Google Signup — Step 4: Date of Birth
+
+window.rabtaGoogleSignupStep4 = function(){
+
+  const app = document.getElementById("app");
+
+  if(!app) return;
+
+  const draft = window.rabtaGoogleSignupDraft || {};
+
+  const today = new Date();
+
+  const maxDate = new Date(
+    today.getFullYear() - 13,
+    today.getMonth(),
+    today.getDate()
+  );
+
+  const maxDOB =
+    maxDate.getFullYear() + "-" +
+    String(maxDate.getMonth()+1).padStart(2,"0") + "-" +
+    String(maxDate.getDate()).padStart(2,"0");
+
+  app.innerHTML = `
+
+    <div style="
+      min-height:100dvh;
+      width:100%;
+      background:#fff;
+      color:#222;
+      padding:22px;
+      box-sizing:border-box;
+      font-family:Arial,sans-serif;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+    ">
+
+      <div style="
+        width:100%;
+        max-width:420px;
+        margin:0 auto;
+      ">
+
+        <button
+          onclick="window.rabtaGoogleSignupStep3()"
+          style="
+            width:44px;
+            height:44px;
+            border:0;
+            background:#fff0f4;
+            color:#ff1744;
+            border-radius:50%;
+            font-size:26px;
+            cursor:pointer;
+          "
+        >←</button>
+
+        <div style="margin-top:35px;">
+
+          <h2 style="
+            font-size:27px;
+            margin-bottom:10px;
+          ">
+            When is your birthday?
+          </h2>
+
+          <p style="
+            color:#777;
+            font-size:15px;
+            line-height:1.5;
+          ">
+            Enter your date of birth to continue.
+          </p>
+
+          <label style="
+            display:block;
+            margin-top:28px;
+            margin-bottom:10px;
+            font-size:14px;
+            font-weight:bold;
+          ">
+            Date of Birth
+          </label>
+
+          <input
+            type="date"
+            id="rabtaGoogleDOB"
+            value="${draft.dob || ""}"
+            max="${maxDOB}"
+            style="
+              width:100%;
+              height:55px;
+              padding:0 14px;
+              box-sizing:border-box;
+              border:1.5px solid #eee;
+              border-radius:13px;
+              background:#fff;
+              color:#222;
+              font-size:16px;
+              outline:none;
+            "
+          >
+
+          <p id="rabtaGoogleDOBError"
+            style="
+              color:#ff1744;
+              font-size:13px;
+              min-height:18px;
+            ">
+          </p>
+
+          <button
+            onclick="window.rabtaGoogleSignupContinueDOB()"
+            style="
+              width:100%;
+              padding:16px;
+              margin-top:20px;
+              border:0;
+              border-radius:30px;
+              background:#ff1744;
+              color:white;
+              font-size:17px;
+              font-weight:bold;
+              cursor:pointer;
+            "
+          >Next</button>
+
+        </div>
+      </div>
+    </div>
+  `;
+
+};
+
+
+// ❤️ Rabta DOB Continue
+
+window.rabtaGoogleSignupContinueDOB = function(){
+
+  const input =
+    document.getElementById("rabtaGoogleDOB");
+
+  const error =
+    document.getElementById("rabtaGoogleDOBError");
+
+  if(!input || !input.value){
+
+    error.textContent = "Please select your date of birth.";
+
+    return;
+  }
+
+  const parts = input.value.split("-").map(Number);
+
+  const birthDate = new Date(
+    parts[0],
+    parts[1]-1,
+    parts[2]
+  );
+
+  const today = new Date();
+
+  let age =
+    today.getFullYear() - birthDate.getFullYear();
+
+  const birthdayNotReached =
+    today.getMonth() < birthDate.getMonth() ||
+    (
+      today.getMonth() === birthDate.getMonth() &&
+      today.getDate() < birthDate.getDate()
+    );
+
+  if(birthdayNotReached) age--;
+
+  if(
+    isNaN(birthDate.getTime()) ||
+    birthDate.getFullYear() !== parts[0] ||
+    birthDate.getMonth() !== parts[1]-1 ||
+    birthDate.getDate() !== parts[2] ||
+    birthDate > today
+  ){
+
+    error.textContent = "Please enter a valid date of birth.";
+
+    return;
+  }
+
+  if(age < 13){
+
+    error.textContent =
+      "You must be at least 13 years old to use Rabta.";
+
+    return;
+  }
+
+  window.rabtaGoogleSignupDraft = {
+    ...window.rabtaGoogleSignupDraft,
+    dob: input.value,
+    age: age
+  };
+
+  if(typeof window.rabtaGoogleSignupStep5 === "function"){
+
+    window.rabtaGoogleSignupStep5();
+
+  }else{
+
+    alert("DOB save ho gayi. Ab agli screen banayenge.");
+
+  }
+
+};
+
+  
 console.log("❤️ Rabta Firebase Login System Ready");
 
   // ❤️ Rabta Home Function Diagnostic
