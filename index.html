@@ -59355,6 +59355,197 @@ window.rabtaGoogleSignupContinueName = function(){
 
 };
 
+  // ❤️ Rabta Google Signup — Step 2 User ID
+window.rabtaGoogleSignupStep2 = function(){
+
+  const app = document.getElementById("app");
+  const draft = window.rabtaGoogleSignupDraft || {};
+  const user = window.rabtaAuth.currentUser;
+
+  if(!app || !user) return;
+
+  const baseName = (
+    (draft.firstName || "") +
+    "_" +
+    (draft.lastName || "")
+  ).toLowerCase().replace(/[^a-z0-9_]/g,"");
+
+  const suggestedUsername =
+    (baseName || "rabta_user").slice(0,15) +
+    "_" +
+    user.uid.slice(-4).toLowerCase();
+
+  app.innerHTML = `
+    <div style="
+      min-height:100vh;
+      padding:30px 20px;
+      box-sizing:border-box;
+      background:linear-gradient(145deg,#fff0f5,#fff8fb);
+      font-family:Arial,sans-serif;
+    ">
+
+      <div style="max-width:400px;margin:auto;">
+
+        <h2 style="text-align:center;color:#ff1744;">
+          Choose Your User ID ❤️
+        </h2>
+
+        <p style="text-align:center;color:#888;">
+          Your unique identity on Rabta
+        </p>
+
+        <div style="
+          background:white;
+          padding:25px;
+          border-radius:24px;
+          box-shadow:0 8px 25px #ff174422;
+        ">
+
+          <label>Your User ID</label>
+
+          <div style="
+            display:flex;
+            align-items:center;
+            border:1px solid #ddd;
+            border-radius:12px;
+            margin-top:10px;
+            padding:0 12px;
+          ">
+
+            <span style="color:#ff1744;font-weight:bold;">@</span>
+
+            <input
+              id="rabtaGoogleUsername"
+              type="text"
+              maxlength="20"
+              value="${suggestedUsername}"
+              style="
+                width:100%;
+                padding:14px 8px;
+                border:0;
+                outline:none;
+                font-size:16px;
+              "
+            >
+
+          </div>
+
+          <p style="font-size:12px;color:#888;">
+            3–20 characters. Only a-z, 0-9 and underscore.
+          </p>
+
+          <p id="rabtaGoogleUsernameError"
+            style="color:#d50000;font-size:14px;">
+          </p>
+
+          <button
+            id="rabtaGoogleUsernameNext"
+            onclick="window.rabtaGoogleSignupContinueUsername()"
+            style="
+              width:100%;
+              padding:15px;
+              border:0;
+              border-radius:15px;
+              background:linear-gradient(100deg,#ff1744,#ff557e);
+              color:white;
+              font-size:17px;
+              font-weight:bold;
+            "
+          >
+            Next ❤️
+          </button>
+
+        </div>
+      </div>
+    </div>
+  `;
+
+};
+
+
+// ❤️ Rabta Google Username Continue
+window.rabtaGoogleSignupContinueUsername = async function(){
+
+  const input = document.getElementById(
+    "rabtaGoogleUsername"
+  );
+
+  const error = document.getElementById(
+    "rabtaGoogleUsernameError"
+  );
+
+  const button = document.getElementById(
+    "rabtaGoogleUsernameNext"
+  );
+
+  if(!input || !error || !button) return;
+
+  const username = input.value
+    .trim()
+    .toLowerCase()
+    .replace(/^@/,"");
+
+  if(!/^[a-z0-9_]{3,20}$/.test(username)){
+    error.textContent =
+      "User ID 3–20 characters ka hona chahiye.";
+    return;
+  }
+
+  button.disabled = true;
+  button.textContent = "Checking...";
+
+  try{
+
+    const usernameRef = window.rabtaFirebaseDoc(
+      window.rabtaDB,
+      "usernames",
+      username
+    );
+
+    const usernameSnap =
+      await window.rabtaFirebaseGetDoc(usernameRef);
+
+    if(usernameSnap.exists()){
+      error.textContent =
+        "Ye User ID already taken hai. Doosri try karo.";
+
+      button.disabled = false;
+      button.textContent = "Next ❤️";
+      return;
+    }
+
+    window.rabtaGoogleSignupDraft = {
+      ...window.rabtaGoogleSignupDraft,
+      username: username
+    };
+
+    if(typeof window.rabtaGoogleSignupStep3 === "function"){
+
+      window.rabtaGoogleSignupStep3();
+
+    }else{
+
+      alert("User ID available hai aur save ho gayi. Agli screen abhi banani hai. ❤️");
+
+      button.disabled = false;
+      button.textContent = "Next ❤️";
+
+    }
+
+  }catch(error){
+
+    console.error("Rabta Username Check Error:",error);
+
+    error.textContent =
+      "User ID check nahi ho payi. Internet check karke dobara try karo.";
+
+    button.disabled = false;
+    button.textContent = "Next ❤️";
+
+  }
+
+};
+
 console.log("❤️ Rabta Firebase Login System Ready");
 
   // ❤️ Rabta Home Function Diagnostic
