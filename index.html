@@ -59234,8 +59234,8 @@ if(rabtaGoogleProviderData){
 
 }
 
-  if(!user.emailVerified && !user.phoneNumber){
-
+if(!user.emailVerified && !user.phoneNumber && !rabtaGoogleProviderData){
+  
   alert(
     "Please verify your email first. " +
     "Check your Inbox or Spam folder."
