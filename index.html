@@ -60428,6 +60428,11 @@ const passwordAlreadyLinked =
 
 if(passwordAlreadyLinked){
 
+  window.rabtaGoogleSignupDraft = {
+    ...window.rabtaGoogleSignupDraft,
+    passwordLinked: true
+  };
+
   app.innerHTML = `
 
     <div style="
