@@ -43402,18 +43402,33 @@ window.rabtaCheckUserOnline = async function(uid){
 
     const snapshot = await new Promise(function(resolve, reject){
 
-      const unsubscribe = onValue(
-        statusRef,
-        function(dataSnapshot){
-          unsubscribe();
-          resolve(dataSnapshot);
-        },
-        function(error){
-          unsubscribe();
-          reject(error);
-        },
-        { onlyOnce:true }
-      );
+     let unsubscribe = null;
+
+unsubscribe = onValue(
+  statusRef,
+
+  function(dataSnapshot){
+
+    if(typeof unsubscribe === "function"){
+      unsubscribe();
+    }
+
+    resolve(dataSnapshot);
+
+  },
+
+  function(error){
+
+    if(typeof unsubscribe === "function"){
+      unsubscribe();
+    }
+
+    reject(error);
+
+  },
+
+  { onlyOnce:true }
+);
 
     });
 
