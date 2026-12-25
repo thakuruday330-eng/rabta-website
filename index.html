@@ -59382,10 +59382,30 @@ if(startupCover){ startupCover.remove(); }
 
 });
 
+  // ❤️ Google Signup Screens — Header & Navigation Hide
+window.rabtaGoogleSignupHideNavigation = function(){
+
+  const header = document.getElementById("rabtaMainHeader");
+  const nav = document.querySelector(".rabta-bottom-nav");
+
+  if(header){
+    header.style.setProperty("display","none","important");
+  }
+
+  if(nav){
+    nav.style.setProperty("display","none","important");
+  }
+
+};
+
   // ❤️ Rabta Google Signup — Step 1
 window.rabtaGoogleSignupStep1 = function(){
 
   const app = document.getElementById("app");
+
+  // ❤️ Signup ke dauran Header aur Bottom Navigation Hide
+window.rabtaGoogleSignupHideNavigation();
+  
   const data = window.rabtaGoogleAccountData || {};
 const draft = window.rabtaGoogleSignupDraft || {};
   if(!app) return;
