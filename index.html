@@ -742,61 +742,71 @@ async function updateChatNavBadge(){
 
     });
 
-    // Har Chat Ka Actual Unread Count
-    for(const p of profiles){
+ // ❤️ Firebase mein sirf existing chats check karo
+const chatsRef = window.rabtaFirebaseCollection(
+  window.rabtaDB,
+  "chats"
+);
 
-      if(!p.uid || p.uid === user.uid){
-        continue;
-      }
+const chatsQuery = window.rabtaFirebaseQuery(
+  chatsRef,
+  window.rabtaFirebaseWhere(
+    "participants",
+    "array-contains",
+    user.uid
+  )
+);
 
-      const participants = [
-        user.uid,
-        p.uid
-      ].sort();
+const chatsSnapshot =
+  await window.rabtaFirebaseGetDocs(chatsQuery);
 
-      const chatId =
-        participants.join("_");
+for(const chatDoc of chatsSnapshot.docs){
 
-      const messagesRef =
-        window.rabtaFirebaseCollection(
-          window.rabtaDB,
-          "chats",
-          chatId,
-          "messages"
-        );
+  const chatId = chatDoc.id;
 
-      const snapshot =
-        await window.rabtaFirebaseGetDocs(messagesRef);
+  const participants =
+    chatDoc.data().participants || [];
 
-      const clearTime =
-        clearTimes.get(chatId) || 0;
+  const otherUid =
+    participants.find(uid => uid !== user.uid);
 
-      let hasUnread = false;
+  if(!otherUid) continue;
 
-      snapshot.forEach(function(messageDoc){
+  const messagesRef =
+    window.rabtaFirebaseCollection(
+      window.rabtaDB,
+      "chats",
+      chatId,
+      "messages"
+    );
 
-        const message = messageDoc.data();
+  const snapshot =
+    await window.rabtaFirebaseGetDocs(messagesRef);
 
-        if(
-          message.receiverUid === user.uid &&
-          message.senderUid === p.uid &&
-          message.seen !== true &&
-          Number(message.createdAt || 0) > clearTime &&
-          message.type !== "audioCall" &&
-          message.type !== "videoCall"
-        ){
+  const clearTime =
+    clearTimes.get(chatId) || 0;
 
-          hasUnread = true;
+  let hasUnread = false;
 
-        }
+  snapshot.forEach(function(messageDoc){
 
-      });
+    const message = messageDoc.data();
 
-      if(hasUnread){
-        unreadChats++;
-      }
-
+    if(
+      message.receiverUid === user.uid &&
+      message.senderUid === otherUid &&
+      message.seen !== true &&
+      Number(message.createdAt || 0) > clearTime &&
+      message.type !== "audioCall" &&
+      message.type !== "videoCall"
+    ){
+      hasUnread = true;
     }
+
+  });
+
+  if(hasUnread) unreadChats++;
+}
 
     // Update Bottom Navigation Badge
     badges.forEach(function(badge){
@@ -1316,6 +1326,7 @@ if(!window.rabtaChatFirstSnapshotReady){
 }
 
 window.rabtaChatFirstSnapshotReady[chatId] = false;
+
   
   const messagesRef =
     window.rabtaFirebaseCollection(
@@ -10127,34 +10138,9 @@ window.rabtaSaveTiming = {
   messageSave: "Waiting..."
 };
   
-  // ❤️ Save Chat Document Only Once
-
-if(!window.rabtaChatDocumentReady.has(chatId)){
-
-  console.time("RABTA_CHAT_DOCUMENT");
-
-  await window.rabtaFirebaseSetDoc(
-    chatRef,
-    {
-      participants: participants,
-      createdAt: 0,
-      updatedAt: createdAt
-    }
-  );
-
-  console.timeEnd("RABTA_CHAT_DOCUMENT");
-
-  window.rabtaSaveTiming.chatDocument =
-    ((performance.now() - window.rabtaSaveTiming.startedAt) / 1000).toFixed(2) + " seconds";
-
-  // Save successful hone ke baad hi cache mein add karo
-  window.rabtaChatDocumentReady.add(chatId);
-
-}else{
-
-  window.rabtaSaveTiming.chatDocument = "Already ready";
-
-}
+// ❤️ Parent Chat Document Already Created
+window.rabtaSaveTiming.chatDocument =
+  "Already ready";
   
   console.time("RABTA_MESSAGE_SAVE");
 
@@ -37813,8 +37799,9 @@ matches.forEach(function(p){
       "status/" + p.uid
     );
 
-  const unsubscribe =
-    window.rabtaRTDBOnValue(
+  let unsubscribe = null;
+
+  unsubscribe = window.rabtaRTDBOnValue(
       statusRef,
 
       function(snapshot){
