@@ -43673,7 +43673,77 @@ window.rabtaGetAccountSession = async function(accountUid){
 };
 
 console.log("❤️ Rabta Separate Account Sessions Ready");
-  
+
+  // ❤️ Rabta — Saved Account Activate
+window.rabtaActivateAccount = async function(accountUid){
+
+  if(!accountUid){
+    throw new Error("Account UID nahi mila.");
+  }
+
+  const session =
+    await window.rabtaGetAccountSession(accountUid);
+
+  // ❤️ Firebase ki saved session restore hone ka wait
+  let sessionUser = session.auth.currentUser;
+
+  if(!sessionUser){
+
+    sessionUser = await new Promise(function(resolve){
+
+      let unsubscribe = onAuthStateChanged(
+        session.auth,
+        function(user){
+
+          if(typeof unsubscribe === "function"){
+            unsubscribe();
+          }
+
+          resolve(user);
+        }
+      );
+
+    });
+
+  }
+
+  // ❤️ UID verify — galat account activate nahi hoga
+  if(!sessionUser || sessionUser.uid !== accountUid){
+
+    throw new Error(
+      "Is account ki saved Firebase session nahi mili. Is account mein dobara login karna hoga."
+    );
+
+  }
+
+  // ❤️ Purana Auth Listener band karo
+  if(typeof window.rabtaAuthStateUnsubscribe === "function"){
+    window.rabtaAuthStateUnsubscribe();
+    window.rabtaAuthStateUnsubscribe = null;
+  }
+
+  // ❤️ Selected Account ko Active banao
+  window.rabtaAuth = session.auth;
+  window.rabtaDB = session.db;
+  window.rabtaRTDB = session.rtdb;
+  window.rabtaFirebaseApp = session.app;
+  window.rabtaStorage = getStorage(session.app);
+
+  // ❤️ Selected Account ka Auth Listener
+  window.rabtaAuthStateUnsubscribe =
+    onAuthStateChanged(
+      session.auth,
+      window.rabtaHandleAuthState
+    );
+
+  console.log(
+    "❤️ Rabta Account Activated:",
+    accountUid
+  );
+
+  return true;
+
+};
 
 const rabtaApp = initializeApp(firebaseConfig);
 
@@ -55806,26 +55876,43 @@ if(typeof window.rabtaGetUnreadNotificationCount === "function"){
       card.appendChild(details);
       card.appendChild(status);
 
-    // ❤️ Saved Account Select — Login Screen
-card.onclick = function(){
+    
+
+      // ❤️ Saved Account Card — Direct Switch
+card.onclick = async function(){
 
   if(profile.isActive){
     panel.remove();
     return;
   }
 
-  window.rabtaPendingLoginEmail = profile.email || "";
-
   panel.remove();
 
-  if(typeof window.rabtaShowLogin === "function"){
-    window.rabtaShowLogin();
-  }else{
-    alert("Rabta Login Screen nahi mili.");
+  try{
+
+    await window.rabtaActivateAccount(profile.uid);
+
+  }catch(error){
+
+    console.error("Rabta Account Switch Error:",error);
+
+    alert(
+      "Is account ki saved session nahi mili. ❤️\n\n" +
+      "Dobara login karna hoga."
+    );
+
+    window.rabtaPendingLoginEmail = profile.email || "";
+
+    if(typeof window.rabtaShowLogin === "function"){
+      window.rabtaShowLogin();
+    }else{
+      alert("Rabta Login Screen nahi mili.");
+    }
+
   }
 
 };
-
+      
       list.appendChild(card);
 
     });
@@ -62915,8 +63002,8 @@ window.rabtaSaveLoginAccount = function(user){
 
   
 // ❤️ Login state check
-onAuthStateChanged(window.rabtaAuth, async function(user){
-
+window.rabtaHandleAuthState = async function(user){
+  
     // ❤️ Resend Verification ke waqt listener roko
   if(window.rabtaResendingVerification){
     return;
@@ -63157,7 +63244,13 @@ if(
   if(startupCover){ startupCover.remove(); }
     }
 
-});
+};
+
+window.rabtaAuthStateUnsubscribe =
+  onAuthStateChanged(
+    window.rabtaAuth,
+    window.rabtaHandleAuthState
+  );
 
 
   // ❤️ Google Signup Screens — Header & Navigation Hide
