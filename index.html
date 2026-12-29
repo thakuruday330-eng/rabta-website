@@ -53865,6 +53865,31 @@ getRedirectResult(window.rabtaAuth)
 
     if(result && result.user){
 
+      // ❤️ Rabta Google Account Identity Check
+
+      alert(
+        "❤️ RABTA GOOGLE ACCOUNT CHECK\n\n" +
+
+        "Firebase Project:\n" +
+        window.rabtaFirebaseApp.options.projectId +
+
+        "\n\nFirebase App:\n" +
+        window.rabtaFirebaseApp.name +
+
+        "\n\nGoogle UID:\n" +
+        result.user.uid +
+
+        "\n\nGoogle Email:\n" +
+        result.user.email +
+
+        "\n\nGoogle Providers:\n" +
+        result.user.providerData.map(function(provider){
+          return provider.providerId;
+        }).join(", ") +
+
+        "\n\nAccount Created:\n" +
+        result.user.metadata.creationTime
+      );
       console.log("❤️ Rabta Google Login Successful");
 
       const accountUid = result.user.uid;
