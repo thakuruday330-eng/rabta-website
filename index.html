@@ -55270,10 +55270,19 @@ window.rabtaLoadCloudProfile = async function(){
     const userDoc =
       await window.rabtaFirebaseGetDoc(userRef);
 
-    // ❤️ Existing account ka private profile nahi mila
-    if(!userDoc.exists()){
-      return false;
-    }
+    // ❤️ Existing account profile diagnostic
+if(!userDoc.exists()){
+
+  alert(
+    "RABTA PROFILE NOT FOUND ❤️\n\n" +
+    "Auth UID:\n" + uid + "\n\n" +
+    "Registry exists: " + registrySnap.exists() + "\n\n" +
+    "Profile UID searched:\n" + activeProfileUid + "\n\n" +
+    "Collection: users"
+  );
+
+  return false;
+}
 
     const cloudData = userDoc.data();
 
