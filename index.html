@@ -55214,7 +55214,7 @@ window.rabtaCreateAdditionalProfile = async function(profileData){
 };
 
 
-  // ❤️ Rabta Multi-Profile Cloud Loader
+// ❤️ Rabta — Existing + Legacy Cloud Profile Loader
 window.rabtaLoadCloudProfile = async function(){
 
   const user = window.rabtaAuth.currentUser;
@@ -55225,41 +55225,42 @@ window.rabtaLoadCloudProfile = async function(){
 
   try{
 
-    // ❤️ Owner Profile Registry
+    const uid = user.uid;
+
     const registryRef = window.rabtaFirebaseDoc(
       window.rabtaDB,
       "profileOwners",
-      user.uid
+      uid
     );
 
     const registrySnap =
       await window.rabtaFirebaseGetDoc(registryRef);
 
-    if(!registrySnap.exists()){
-      console.error("Rabta Profile Registry missing.");
-      return false;
+    let activeProfileUid = uid;
+    let registryData = null;
+
+    // ❤️ Existing Registry
+    if(registrySnap.exists()){
+
+      registryData = registrySnap.data();
+
+      if(
+        registryData.ownerUid !== uid ||
+        !Array.isArray(registryData.profileIds)
+      ){
+        throw new Error("Profile Registry verification failed.");
+      }
+
+      activeProfileUid =
+        registryData.activeProfileUid || uid;
+
+      if(!registryData.profileIds.includes(activeProfileUid)){
+        throw new Error("Active Profile Registry mein nahi mila.");
+      }
+
     }
 
-    const registryData = registrySnap.data();
-
-    if(
-      registryData.ownerUid !== user.uid ||
-      !Array.isArray(registryData.profileIds)
-    ){
-      console.error("Rabta Registry verification failed.");
-      return false;
-    }
-
-    // ❤️ Active Profile UID
-    const activeProfileUid =
-      registryData.activeProfileUid || user.uid;
-
-    // ❤️ Verify profile belongs to this owner
-    if(!registryData.profileIds.includes(activeProfileUid)){
-      throw new Error("Active Profile UID registry mein nahi mila.");
-    }
-
-    // ❤️ Private Profile Load
+    // ❤️ Private Profile Read
     const userRef = window.rabtaFirebaseDoc(
       window.rabtaDB,
       "users",
@@ -55269,22 +55270,22 @@ window.rabtaLoadCloudProfile = async function(){
     const userDoc =
       await window.rabtaFirebaseGetDoc(userRef);
 
+    // ❤️ Existing account ka private profile nahi mila
     if(!userDoc.exists()){
       return false;
     }
 
     const cloudData = userDoc.data();
 
+    // ❤️ Ownership verification
     if(
-      cloudData.ownerUid !== user.uid ||
-      cloudData.profileUid !== activeProfileUid
+      (cloudData.ownerUid && cloudData.ownerUid !== uid) ||
+      (cloudData.profileUid && cloudData.profileUid !== activeProfileUid)
     ){
       throw new Error("Private profile ownership verification failed.");
     }
 
-    const p = cloudData.profile || {};
-
-    // ❤️ Public Profile Load
+    // ❤️ Public Profile Read
     const publicRef = window.rabtaFirebaseDoc(
       window.rabtaDB,
       "publicProfiles",
@@ -55294,17 +55295,70 @@ window.rabtaLoadCloudProfile = async function(){
     const publicSnapshot =
       await window.rabtaFirebaseGetDoc(publicRef);
 
-    if(!publicSnapshot.exists()){
-      throw new Error("Public profile document nahi mila.");
-    }
-
-    const publicData = publicSnapshot.data();
+    const publicData = publicSnapshot.exists()
+      ? publicSnapshot.data()
+      : {};
 
     if(
-      publicData.ownerUid !== user.uid ||
-      publicData.uid !== activeProfileUid
+      (publicData.ownerUid && publicData.ownerUid !== uid) ||
+      (publicData.uid && publicData.uid !== activeProfileUid)
     ){
       throw new Error("Public profile ownership verification failed.");
+    }
+
+    // ❤️ Old and New Profile Format Support
+    const p = cloudData.profile || cloudData;
+
+    const profileName =
+      p.name || publicData.name || "";
+
+    const profileUsername =
+      p.username || publicData.username || "";
+
+    // ❤️ Profile must contain real profile details
+    if(!profileName || !profileUsername){
+      console.log("Rabta: Profile details incomplete.");
+      return false;
+    }
+
+    // ❤️ Legacy Account Registry Migration
+    // Only migrate when an existing private profile was found.
+    if(!registrySnap.exists()){
+
+      await window.rabtaFirebaseRunTransaction(
+        window.rabtaDB,
+        async function(transaction){
+
+          const latestRegistry =
+            await transaction.get(registryRef);
+
+          if(!latestRegistry.exists()){
+
+            transaction.set(registryRef,{
+              ownerUid: uid,
+              profileIds: [uid],
+              activeProfileUid: uid,
+              createdAt: new Date().toISOString(),
+              updatedAt: new Date().toISOString()
+            });
+
+          }else{
+
+            const latestData = latestRegistry.data();
+
+            if(
+              latestData.ownerUid !== uid ||
+              !Array.isArray(latestData.profileIds) ||
+              !latestData.profileIds.includes(uid)
+            ){
+              throw new Error("Legacy Registry migration verification failed.");
+            }
+
+          }
+
+        }
+      );
+
     }
 
     // ❤️ Current Profile Update
@@ -55312,13 +55366,11 @@ window.rabtaLoadCloudProfile = async function(){
 
       uid: activeProfileUid,
 
-      ownerUid: user.uid,
+      ownerUid: uid,
 
-      name: p.name || publicData.name || "",
+      name: profileName,
 
-      username: String(
-        p.username || publicData.username || ""
-      ).toLowerCase(),
+      username: String(profileUsername).toLowerCase(),
 
       age: p.age || publicData.age || "",
 
@@ -55352,7 +55404,7 @@ window.rabtaLoadCloudProfile = async function(){
     };
 
     console.log(
-      "Rabta Active Profile Loaded ❤️",
+      "Rabta Existing Cloud Profile Loaded ❤️",
       activeProfileUid
     );
 
@@ -55361,7 +55413,7 @@ window.rabtaLoadCloudProfile = async function(){
   }catch(error){
 
     console.error(
-      "Rabta Multi-Profile Load Error:",
+      "Rabta Cloud Profile Load Error:",
       error
     );
 
@@ -63117,6 +63169,33 @@ if(typeof window.rabtaLoadCloudProfile === "function"){
 
 }
 
+      // ❤️ Existing Email-Password + Google Account Protection
+const rabtaHasPasswordProvider =
+  user.providerData.some(function(provider){
+    return provider.providerId === "password";
+  });
+
+if(
+  rabtaGoogleProviderData &&
+  rabtaHasPasswordProvider &&
+  !rabtaCloudProfileExists
+){
+
+  alert(
+    "❤️ Ye Gmail pehle se Rabta par registered hai.\n\n" +
+    "Naya account create nahi kiya jayega.\n" +
+    "Apne existing Rabta account se login karo."
+  );
+
+  await signOut(window.rabtaAuth);
+
+  if(typeof window.rabtaShowLogin === "function"){
+    window.rabtaShowLogin();
+  }
+
+  return;
+}
+      
 // ❤️ Naya Google Account — Signup Start
 if(
   rabtaGoogleProviderData &&
