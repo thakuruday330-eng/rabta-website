@@ -63178,31 +63178,15 @@ if(typeof window.rabtaLoadCloudProfile === "function"){
 
 }
 
-      // ❤️ Existing Email-Password + Google Account Protection
-const rabtaHasPasswordProvider =
-  user.providerData.some(function(provider){
-    return provider.providerId === "password";
-  });
-
+      // ❤️ Existing Google + Password Account Diagnostic
 if(
   rabtaGoogleProviderData &&
   rabtaHasPasswordProvider &&
   !rabtaCloudProfileExists
 ){
-
-  alert(
-    "❤️ Ye Gmail pehle se Rabta par registered hai.\n\n" +
-    "Naya account create nahi kiya jayega.\n" +
-    "Apne existing Rabta account se login karo."
+  console.log(
+    "Rabta: Existing linked account profile missing."
   );
-
-  await signOut(window.rabtaAuth);
-
-  if(typeof window.rabtaShowLogin === "function"){
-    window.rabtaShowLogin();
-  }
-
-  return;
 }
       
 // ❤️ Naya Google Account — Signup Start
